@@ -751,18 +751,18 @@
         let lastHoverX = null;
 
         function applyHoverSteering(clientX) {
-            if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE' || isDragging) return;
-            if (lastHoverX !== null) {
-                const deltaX = clientX - lastHoverX;
-                if (Math.abs(deltaX) > 1.2) {
-                    targetLaneX = Math.max(-0.78, Math.min(0.78, targetLaneX + (deltaX / canvas.width) * 2.5));
-                }
-            }
+            if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE') return;
+            const rect = canvas.getBoundingClientRect();
+            const relX = clientX - rect.left;
+            const norm = Math.max(-1, Math.min(1, (relX / Math.max(1, rect.width)) * 2 - 1));
+            targetLaneX = Math.max(-0.78, Math.min(0.78, norm * 0.78));
             lastHoverX = clientX;
         }
 
         canvas.addEventListener('pointermove', (e) => {
-            applyHoverSteering(e.clientX);
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
+                applyHoverSteering(e.clientX);
+            }
         });
         canvas.addEventListener('pointerleave', () => {
             lastHoverX = null;
@@ -771,6 +771,10 @@
         canvas.addEventListener('touchstart', (e) => {
             if (!running) return;
             const tx = e.touches[0].clientX;
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
+                applyHoverSteering(tx);
+                return;
+            }
             lastHoverX = tx;
             isDragging = true;
             dragStartX = tx;
@@ -797,13 +801,17 @@
 
         canvas.addEventListener('mousedown', (e) => {
             if (!running) return;
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
+                applyHoverSteering(e.clientX);
+                return;
+            }
             isDragging = true;
             dragStartX = e.clientX;
             dragStartLane = targetLaneX;
         });
         window.addEventListener('mousemove', (e) => {
             if (!running) return;
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE' && !isDragging) {
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
                 applyHoverSteering(e.clientX);
                 return;
             }
@@ -1401,7 +1409,7 @@
                     targetLaneX = Math.max(-0.78, Math.min(0.78, (tiltGamma / 22) * 0.78));
                 }
             }
-            playerLaneX += (targetLaneX - playerLaneX) * 0.22;
+            playerLaneX += (targetLaneX - playerLaneX) * 0.25;
             carTilt = (playerLaneX - prevLane) * 18;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
