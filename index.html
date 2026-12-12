@@ -502,7 +502,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                🚁 Watch for Helicopter drops • 👆 Slide or L/R buttons • 📷 3 Cams
+                👆 Hover/Slide without pressing, use L/R buttons, or Tilt • 🚁 Heli Drops
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -619,8 +619,11 @@
             showToast(`CAMERA: ${CAM_MODES[camIndex]} VIEW`);
         });
 
-        let steerMode = 'SLIDE_BTN';
+        // Steering Modes: 'HOVER_SLIDE' (move without pressing) -> 'SLIDE_BTN' -> 'TILT_SLIDE'
+        const STEER_MODES = ['HOVER_SLIDE', 'SLIDE_BTN', 'TILT_SLIDE'];
+        let steerModeIdx = 0;
         let tiltGamma = 0;
+
         window.addEventListener('deviceorientation', (e) => {
             if (typeof e.gamma === 'number') {
                 tiltGamma = Math.max(-25, Math.min(25, e.gamma));
@@ -628,20 +631,26 @@
         });
 
         steerModeBtn.addEventListener('click', async () => {
-            if (steerMode === 'SLIDE_BTN') {
+            const nextIdx = (steerModeIdx + 1) % STEER_MODES.length;
+            if (STEER_MODES[nextIdx] === 'TILT_SLIDE') {
                 if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
                     try {
                         const res = await DeviceOrientationEvent.requestPermission();
                         if (res !== 'granted') return;
                     } catch (err) {}
                 }
-                steerMode = 'TILT_SLIDE';
-                steerModeBtn.textContent = '📱 STEER: TILT+SLIDE';
-                showToast('TILT + SLIDE STEERING ACTIVE');
-            } else {
-                steerMode = 'SLIDE_BTN';
+            }
+            steerModeIdx = nextIdx;
+            const mode = STEER_MODES[steerModeIdx];
+            if (mode === 'HOVER_SLIDE') {
+                steerModeBtn.textContent = '👆 STEER: HOVER/SLIDE';
+                showToast('MOVE FINGER/CURSOR LEFT-RIGHT WITHOUT PRESSING');
+            } else if (mode === 'SLIDE_BTN') {
                 steerModeBtn.textContent = '🎮 STEER: SLIDE+BTN';
                 showToast('SLIDE + BUTTON STEERING ACTIVE');
+            } else {
+                steerModeBtn.textContent = '📱 STEER: TILT+SLIDE';
+                showToast('TILT + SLIDE STEERING ACTIVE');
             }
             beep(580, 'triangle', 0.08, 0.07);
         });
@@ -721,30 +730,59 @@
         let pickups = [];
         let airDrops = [];
 
-        // Helicopter state
         let heliCooldown = 360;
-        let heli = null; // { x, y, vx, dropTimer, dropsLeft, rotorAngle }
+        let heli = null;
 
         const keys = { left: false, right: false };
         let isDragging = false;
         let dragStartX = 0;
         let dragStartLane = 0;
+        let lastHoverX = null;
+
+        function applyHoverSteering(clientX) {
+            if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE' || isDragging) return;
+            if (lastHoverX !== null) {
+                const deltaX = clientX - lastHoverX;
+                if (Math.abs(deltaX) > 1.5) {
+                    targetLaneX = Math.max(-0.78, Math.min(0.78, targetLaneX + (deltaX / canvas.width) * 2.4));
+                }
+            }
+            lastHoverX = clientX;
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            applyHoverSteering(e.clientX);
+        });
+        canvas.addEventListener('pointerleave', () => {
+            lastHoverX = null;
+        });
 
         canvas.addEventListener('touchstart', (e) => {
             if (!running) return;
+            const tx = e.touches[0].clientX;
+            lastHoverX = tx;
             isDragging = true;
-            dragStartX = e.touches[0].clientX;
+            dragStartX = tx;
             dragStartLane = targetLaneX;
         }, { passive: true });
 
         canvas.addEventListener('touchmove', (e) => {
-            if (!running || !isDragging) return;
-            const dx = e.touches[0].clientX - dragStartX;
+            if (!running) return;
+            const tx = e.touches[0].clientX;
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
+                applyHoverSteering(tx);
+                return;
+            }
+            if (!isDragging) return;
+            const dx = tx - dragStartX;
             const sensitivity = 2.5 / canvas.width;
             targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
         }, { passive: true });
 
-        canvas.addEventListener('touchend', () => { isDragging = false; });
+        canvas.addEventListener('touchend', () => {
+            isDragging = false;
+            lastHoverX = null;
+        });
 
         canvas.addEventListener('mousedown', (e) => {
             if (!running) return;
@@ -753,7 +791,12 @@
             dragStartLane = targetLaneX;
         });
         window.addEventListener('mousemove', (e) => {
-            if (!running || !isDragging) return;
+            if (!running) return;
+            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE' && !isDragging) {
+                applyHoverSteering(e.clientX);
+                return;
+            }
+            if (!isDragging) return;
             const dx = e.clientX - dragStartX;
             const sensitivity = 2.5 / canvas.width;
             targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
@@ -982,7 +1025,6 @@
             ctx.save();
             ctx.translate(heli.x, heli.y + Math.sin(heli.rotorAngle * 0.25) * 4);
 
-            // Tail Boom & Fin
             ctx.fillStyle = '#1e293b';
             ctx.fillRect(-34, -3, 24, 6);
             ctx.fillStyle = '#ef4444';
@@ -993,19 +1035,16 @@
             ctx.closePath();
             ctx.fill();
 
-            // Main Fuselage
             ctx.fillStyle = '#334155';
             ctx.beginPath();
             ctx.ellipse(2, 0, 18, 11, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Cockpit Glass
             ctx.fillStyle = '#38bdf8';
             ctx.beginPath();
             ctx.ellipse(10, -1, 8, 6, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Landing Skids
             ctx.strokeStyle = '#94a3b8';
             ctx.lineWidth = 2;
             ctx.beginPath();
@@ -1017,7 +1056,6 @@
             ctx.lineTo(9, 12);
             ctx.stroke();
 
-            // Spinning Main Rotor Blades
             const bladeHalfW = Math.abs(Math.cos(heli.rotorAngle)) * 28 + 4;
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(2 - bladeHalfW, -13, bladeHalfW * 2, 2.5);
@@ -1049,7 +1087,6 @@
             heli.x += heli.vx;
             heli.rotorAngle += 0.75;
 
-            // Keep over road area while dropping hazards
             const inRoadBand = heli.x > canvas.width * 0.22 && heli.x < canvas.width * 0.78;
             if (inRoadBand && heli.dropsLeft > 0) {
                 heli.dropTimer -= 1;
@@ -1059,7 +1096,7 @@
                     airDrops.push({
                         lane,
                         z: 0.14,
-                        airHeight: 1.0 // drops from sky down to road (0 -> 1)
+                        airHeight: 1.0
                     });
                     heli.dropsLeft -= 1;
                     heli.dropTimer = 34;
@@ -1072,7 +1109,6 @@
                 heliCooldown = 420;
             }
 
-            // Update & Draw Air-Dropped Obstacles
             for (let i = airDrops.length - 1; i >= 0; i--) {
                 const drop = airDrops[i];
                 drop.z += currentSpeed * 0.92;
@@ -1082,13 +1118,11 @@
                 const r = 13 * pos.scale;
                 const fallOffset = drop.airHeight * (55 * pos.scale);
 
-                // Shadow on road
                 ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
                 ctx.beginPath();
                 ctx.ellipse(pos.x, pos.y - r * 0.4, r * 1.1, r * 0.45, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Hazard Barrel / Mine
                 const drawY = pos.y - r - fallOffset;
                 ctx.fillStyle = '#dc2626';
                 ctx.beginPath();
@@ -1103,7 +1137,6 @@
                 ctx.textAlign = 'center';
                 ctx.fillText('!', pos.x, drawY + 4 * pos.scale);
 
-                // Collision once obstacle lands near road level (airHeight < 0.22)
                 if (drop.airHeight < 0.22 && drop.z > 0.87 && drop.z < 0.97 && Math.abs(drop.lane - playerLaneX) < 0.22) {
                     if (nitroActive || shieldTimer > 0) {
                         beep(240, 'square', 0.14, 0.08);
@@ -1349,10 +1382,11 @@
             roadScroll = (roadScroll + currentSpeed * 14) % 14;
 
             const prevLane = playerLaneX;
+            const mode = STEER_MODES[steerModeIdx];
             if (!isDragging) {
                 if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - 0.034);
                 if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + 0.034);
-                if (steerMode === 'TILT_SLIDE' && !keys.left && !keys.right) {
+                if (mode === 'TILT_SLIDE' && !keys.left && !keys.right) {
                     targetLaneX = Math.max(-0.78, Math.min(0.78, (tiltGamma / 22) * 0.78));
                 }
             }
@@ -1491,6 +1525,7 @@
             playerLaneX = 0;
             targetLaneX = 0;
             carTilt = 0;
+            lastHoverX = null;
             isBraking = false;
             hornTimer = 0;
             nitroCharge = 40;
