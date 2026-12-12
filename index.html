@@ -436,7 +436,7 @@
             </div>
             <div class="hud-actions-row">
                 <button class="mini-ctrl-btn" id="cam-btn">📷 CAM: CHASE</button>
-                <button class="mini-ctrl-btn" id="steer-mode-btn">📱 STEER: PHONE TILT</button>
+                <button class="mini-ctrl-btn" id="steer-mode-btn">👆 STEER: TOUCH+DRAG</button>
             </div>
             <div class="event-banner">
                 <div style="width:100%;">
@@ -481,7 +481,7 @@
         <!-- Event Hub & Game Over Overlay -->
         <div id="screen-overlay">
             <div class="game-logo" id="screen-title">3D HIGHWAY FURY</div>
-            <div class="subtitle" id="screen-sub">Tilt Phone Left/Right, Helicopter Drops & Multi-Cam 3D</div>
+            <div class="subtitle" id="screen-sub">Touch & Drag Left/Right, Helicopter Drops & Multi-Cam 3D</div>
 
             <div class="events-grid" id="events-grid">
                 <div class="event-card selected" data-event="coins">
@@ -514,7 +514,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                📱 Tilt Phone Left/Right without touching, Slide, or L/R Buttons
+                👆 Tap/Hold & Slide Finger Left/Right, or use L/R Buttons
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -631,47 +631,12 @@
             showToast(`CAMERA: ${CAM_MODES[camIndex]} VIEW`);
         });
 
-        // Default to PHONE TILT (tilt phone left/right without touching screen or buttons)
-        const STEER_MODES = ['TILT_SLIDE', 'HOVER_SLIDE', 'SLIDE_BTN'];
-        let steerModeIdx = 0;
-        let tiltGamma = 0;
-        let hasTiltData = false;
-
-        function handleOrientation(e) {
-            if (typeof e.gamma === 'number' && !Number.isNaN(e.gamma)) {
-                hasTiltData = true;
-                tiltGamma = Math.max(-25, Math.min(25, e.gamma));
-            }
-        }
-        window.addEventListener('deviceorientation', handleOrientation, true);
-        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-
-        async function enableTiltPermission() {
-            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                try {
-                    await DeviceOrientationEvent.requestPermission();
-                } catch (err) {}
-            }
-        }
-
-        steerModeBtn.addEventListener('click', async () => {
-            const nextIdx = (steerModeIdx + 1) % STEER_MODES.length;
-            if (STEER_MODES[nextIdx] === 'TILT_SLIDE') {
-                await enableTiltPermission();
-            }
-            steerModeIdx = nextIdx;
-            const mode = STEER_MODES[steerModeIdx];
-            if (mode === 'TILT_SLIDE') {
-                steerModeBtn.textContent = '📱 STEER: PHONE TILT';
-                showToast('TILT PHONE LEFT/RIGHT TO STEER');
-            } else if (mode === 'HOVER_SLIDE') {
-                steerModeBtn.textContent = '👆 STEER: HOVER/SLIDE';
-                showToast('SLIDE OR HOVER LEFT/RIGHT');
-            } else {
-                steerModeBtn.textContent = '🎮 STEER: BUTTONS';
-                showToast('USE L/R BUTTONS OR DRAG');
-            }
+        let dragSensitivityMultiplier = 1.0;
+        steerModeBtn.addEventListener('click', () => {
+            dragSensitivityMultiplier = dragSensitivityMultiplier === 1.0 ? 1.45 : 1.0;
+            steerModeBtn.textContent = dragSensitivityMultiplier > 1.0 ? '👆 STEER: FAST DRAG' : '👆 STEER: TOUCH+DRAG';
             beep(580, 'triangle', 0.08, 0.07);
+            showToast(dragSensitivityMultiplier > 1.0 ? 'FAST DRAG STEERING' : 'NORMAL TOUCH+DRAG STEERING');
         });
 
         const EVENTS = {
@@ -757,71 +722,42 @@
         let dragStartX = 0;
         let dragStartLane = 0;
 
-        function applyHoverSteering(clientX) {
-            if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE') return;
-            const rect = canvas.getBoundingClientRect();
-            const relX = clientX - rect.left;
-            const norm = Math.max(-1, Math.min(1, (relX / Math.max(1, rect.width)) * 2 - 1));
-            targetLaneX = Math.max(-0.78, Math.min(0.78, norm * 0.78));
+        function startDragAt(clientX) {
+            if (!running) return;
+            isDragging = true;
+            dragStartX = clientX;
+            dragStartLane = targetLaneX;
         }
 
-        canvas.addEventListener('pointermove', (e) => {
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
-                applyHoverSteering(e.clientX);
-            }
-        });
+        function moveDragTo(clientX) {
+            if (!running || !isDragging) return;
+            const dx = clientX - dragStartX;
+            const sensitivity = (2.6 * dragSensitivityMultiplier) / Math.max(1, canvas.width);
+            targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
+        }
+
+        function stopDrag() {
+            isDragging = false;
+        }
 
         canvas.addEventListener('touchstart', (e) => {
-            if (!running) return;
-            const tx = e.touches[0].clientX;
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
-                applyHoverSteering(tx);
-                return;
-            }
-            isDragging = true;
-            dragStartX = tx;
-            dragStartLane = targetLaneX;
+            if (e.touches.length > 0) startDragAt(e.touches[0].clientX);
         }, { passive: true });
 
         canvas.addEventListener('touchmove', (e) => {
-            if (!running) return;
-            const tx = e.touches[0].clientX;
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
-                applyHoverSteering(tx);
-                return;
-            }
-            if (!isDragging) return;
-            const dx = tx - dragStartX;
-            const sensitivity = 2.5 / canvas.width;
-            targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
+            if (e.touches.length > 0) moveDragTo(e.touches[0].clientX);
         }, { passive: true });
 
-        canvas.addEventListener('touchend', () => {
-            isDragging = false;
-        });
+        canvas.addEventListener('touchend', stopDrag);
+        canvas.addEventListener('touchcancel', stopDrag);
 
         canvas.addEventListener('mousedown', (e) => {
-            if (!running) return;
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
-                applyHoverSteering(e.clientX);
-                return;
-            }
-            isDragging = true;
-            dragStartX = e.clientX;
-            dragStartLane = targetLaneX;
+            startDragAt(e.clientX);
         });
         window.addEventListener('mousemove', (e) => {
-            if (!running) return;
-            if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
-                applyHoverSteering(e.clientX);
-                return;
-            }
-            if (!isDragging) return;
-            const dx = e.clientX - dragStartX;
-            const sensitivity = 2.5 / canvas.width;
-            targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
+            moveDragTo(e.clientX);
         });
-        window.addEventListener('mouseup', () => { isDragging = false; });
+        window.addEventListener('mouseup', stopDrag);
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
@@ -1349,6 +1285,7 @@
 
         function endGame() {
             running = false;
+            isDragging = false;
             isBraking = false;
             brakeBtn.classList.remove('pressed');
             cancelAnimationFrame(rafId);
@@ -1402,13 +1339,9 @@
             roadScroll = (roadScroll + currentSpeed * 14) % 14;
 
             const prevLane = playerLaneX;
-            const mode = STEER_MODES[steerModeIdx];
             if (!isDragging) {
                 if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - 0.034);
                 if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + 0.034);
-                if (mode === 'TILT_SLIDE' && !keys.left && !keys.right && hasTiltData) {
-                    targetLaneX = Math.max(-0.78, Math.min(0.78, (tiltGamma / 18) * 0.78));
-                }
             }
             playerLaneX += (targetLaneX - playerLaneX) * 0.25;
             carTilt = (playerLaneX - prevLane) * 18;
@@ -1534,8 +1467,7 @@
             rafId = requestAnimationFrame(update);
         }
 
-        async function startRace() {
-            await enableTiltPermission();
+        function startRace() {
             resize();
             score = 0;
             coinsCount = 0;
@@ -1546,6 +1478,7 @@
             playerLaneX = 0;
             targetLaneX = 0;
             carTilt = 0;
+            isDragging = false;
             isBraking = false;
             hornTimer = 0;
             nitroCharge = 40;
@@ -1574,7 +1507,7 @@
 
         changeEventBtn.addEventListener('click', () => {
             screenTitle.textContent = '3D HIGHWAY FURY';
-            screenSub.textContent = 'Tilt Phone Left/Right, Helicopter Drops & Multi-Cam 3D';
+            screenSub.textContent = 'Touch & Drag Left/Right, Helicopter Drops & Multi-Cam 3D';
             summaryBox.style.display = 'none';
             changeEventBtn.style.display = 'none';
             eventsGrid.style.display = 'grid';
