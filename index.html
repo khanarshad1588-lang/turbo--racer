@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Turbo Highway Racer - Free Online Game</title>
+    <title>Turbo Highway Racer Pro</title>
     <style>
         * {
             margin: 0;
@@ -11,9 +11,10 @@
             box-sizing: border-box;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
-            background-color: #111;
+            background-color: #0b0f17;
             color: #fff;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
@@ -23,59 +24,234 @@
             height: 100vh;
             overflow: hidden;
         }
-        /* اشتہارات کے لیے مخصوص جگہ (Ad Banner Slot) */
         .ad-slot {
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             height: 50px;
-            background: #1e1e1e;
-            border-bottom: 1px solid #333;
+            background: #141b26;
+            border-bottom: 1px solid #263244;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 12px;
-            color: #777;
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: #7c8b9e;
             z-index: 10;
+            flex-shrink: 0;
+        }
+        .ad-slot.bottom {
+            border-top: 1px solid #263244;
+            border-bottom: none;
         }
         #game-container {
             position: relative;
             width: 100%;
-            max-width: 420px;
+            max-width: 440px;
             flex-grow: 1;
-            background: #2c3e50;
+            background: #1b2631;
             overflow: hidden;
-            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.9);
         }
         canvas {
             display: block;
             width: 100%;
             height: 100%;
         }
-        /* اسکور بورڈ */
-        #hud {
+
+        /* ٹاپ اسکور اور ٹاسک بار */
+        #top-ui {
             position: absolute;
-            top: 10px;
-            left: 10px;
-            right: 10px;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            z-index: 8;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .hud-row {
             display: flex;
             justify-content: space-between;
-            font-size: 16px;
+            align-items: center;
+            gap: 6px;
+        }
+        .pill {
+            background: rgba(10, 15, 24, 0.78);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 5px 11px;
+            font-size: 13px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+        .task-bar {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-size: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #e0f2fe;
+        }
+        .task-reward {
+            background: rgba(250, 204, 21, 0.2);
+            color: #facc15;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            padding: 2px 7px;
+            border-radius: 999px;
+            font-size: 11px;
             font-weight: bold;
-            text-shadow: 1px 1px 3px #000;
+            white-space: nowrap;
+        }
+        .toast {
+            position: absolute;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(16, 185, 129, 0.92);
+            color: #fff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: bold;
+            z-index: 12;
+            opacity: 0;
+            transition: opacity 0.25s ease;
             pointer-events: none;
-            z-index: 5;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
         }
-        .badge {
-            background: rgba(0, 0, 0, 0.6);
-            padding: 6px 12px;
-            border-radius: 20px;
-            border: 1px solid rgba(255,255,255,0.2);
+        .toast.show {
+            opacity: 1;
         }
-        /* اسٹارٹ اور گیم اوور اسکرین */
+
+        /* باٹم کنٹرولز + نائٹرو سلنڈر */
+        #bottom-controls {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            z-index: 12;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+        .steer-group {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+        .ctrl-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.65);
+            border: 2px solid rgba(255, 255, 255, 0.28);
+            color: #fff;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+            touch-action: manipulation;
+        }
+        .ctrl-btn:active {
+            transform: scale(0.93);
+            background: rgba(59, 130, 246, 0.55);
+        }
+
+        /* نائٹرو سلنڈر کنٹرول */
+        .nitro-box {
+            pointer-events: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+        .cylinder-wrap {
+            width: 34px;
+            height: 76px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 8px rgba(0,0,0,0.8), 0 4px 12px rgba(0,0,0,0.5);
+        }
+        .cylinder-cap {
+            position: absolute;
+            top: -4px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 16px;
+            height: 5px;
+            background: #94a3b8;
+            border-radius: 3px 3px 0 0;
+        }
+        .cylinder-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(to top, #f97316, #facc15, #38bdf8);
+            transition: height 0.1s linear;
+        }
+        .cylinder-text {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 800;
+            color: #fff;
+            text-shadow: 0 1px 3px #000;
+        }
+        #nitro-btn {
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: none;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: #334155;
+            color: #94a3b8;
+            cursor: not-allowed;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+        #nitro-btn.ready {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: #fff;
+            cursor: pointer;
+            animation: pulseBoost 0.9s infinite alternate;
+        }
+        #nitro-btn.active {
+            background: linear-gradient(135deg, #06b6d4, #3b82f6);
+            color: #fff;
+        }
+        @keyframes pulseBoost {
+            from { transform: scale(1); box-shadow: 0 0 8px rgba(249,115,22,0.7); }
+            to { transform: scale(1.06); box-shadow: 0 0 16px rgba(239,68,68,0.95); }
+        }
+
+        /* اوورلے اسکرین */
         #overlay {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.82);
+            background: rgba(7, 11, 19, 0.88);
+            backdrop-filter: blur(5px);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -84,126 +260,142 @@
             padding: 20px;
             z-index: 20;
         }
-        h1 {
-            font-size: 32px;
-            color: #f1c40f;
-            margin-bottom: 10px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            text-shadow: 0 3px 10px rgba(241, 196, 15, 0.4);
+        #overlay h1 {
+            font-size: 28px;
+            color: #facc15;
+            margin-bottom: 8px;
+            text-shadow: 0 3px 14px rgba(250, 204, 21, 0.35);
         }
-        p {
+        .guide-list {
+            text-align: right;
+            direction: rtl;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin: 12px 0 18px;
+            font-size: 13px;
+            line-height: 1.75;
+            color: #e2e8f0;
+            width: 100%;
+            max-width: 340px;
+        }
+        .stats-card {
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 14px;
+            padding: 12px 20px;
+            margin-bottom: 16px;
+            width: 100%;
+            max-width: 320px;
             font-size: 15px;
-            color: #ccc;
-            margin-bottom: 25px;
-            line-height: 1.5;
+            line-height: 1.8;
         }
-        .stats-box {
-            background: #1f2937;
-            padding: 15px 30px;
-            border-radius: 12px;
-            margin-bottom: 25px;
-            border: 1px solid #374151;
-        }
-        .stats-box div {
-            margin: 5px 0;
-            font-size: 18px;
-        }
-        button {
-            background: linear-gradient(135deg, #e74c3c, #c0392b);
-            color: white;
+        #start-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
             border: none;
-            padding: 15px 40px;
-            font-size: 20px;
+            padding: 13px 34px;
+            font-size: 17px;
             font-weight: bold;
-            border-radius: 30px;
+            border-radius: 999px;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
-            transition: transform 0.1s;
+            box-shadow: 0 6px 18px rgba(239, 68, 68, 0.45);
         }
-        button:active {
-            transform: scale(0.95);
-        }
-        /* موبائل کنٹرول بٹن */
-        #controls {
-            position: absolute;
-            bottom: 15px;
-            left: 15px;
-            right: 15px;
-            display: flex;
-            justify-content: space-between;
-            z-index: 15;
-            pointer-events: none;
-        }
-        .ctrl-btn {
-            width: 75px;
-            height: 75px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 30px;
-            color: white;
-            pointer-events: auto;
-            backdrop-filter: blur(4px);
-        }
-        .ctrl-btn:active {
-            background: rgba(255, 255, 255, 0.35);
+        #start-btn:active {
+            transform: scale(0.96);
         }
     </style>
 </head>
 <body>
 
-    <!-- اوپر والا ایڈ بینر (یہاں بعد میں Adsterra یا AdSense کا کوڈ لگے گا) -->
-    <div class="ad-slot" id="top-ad">
-        ADVERTISEMENT SPACE (TOP BANNER)
-    </div>
+    <div class="ad-slot" id="top-ad">ADVERTISEMENT SPACE (TOP BANNER)</div>
 
     <div id="game-container">
-        <div id="hud">
-            <div class="badge">Score: <span id="score">0</span></div>
-            <div class="badge" style="color:#f1c40f;">Best: <span id="high-score">0</span></div>
+        <div id="top-ui">
+            <div class="hud-row">
+                <div class="pill">🏁 <span id="score">0</span></div>
+                <div class="pill" style="color:#fbbf24;">🪙 <span id="coins-count">0</span></div>
+                <div class="pill" style="color:#facc15;">🏆 <span id="high-score">0</span></div>
+            </div>
+            <div class="task-bar">
+                <span id="task-text">ٹاسک: 10 سکے جمع کریں</span>
+                <span class="task-reward" id="task-reward">+150</span>
+            </div>
         </div>
+
+        <div class="toast" id="toast">ٹاسک مکمل! +150 بونس</div>
 
         <canvas id="gameCanvas"></canvas>
 
-        <div id="controls">
-            <div class="ctrl-btn" id="left-btn">◀</div>
-            <div class="ctrl-btn" id="right-btn">▶</div>
+        <div id="bottom-controls">
+            <div class="steer-group">
+                <div class="ctrl-btn" id="left-btn">◀</div>
+                <div class="ctrl-btn" id="right-btn">▶</div>
+            </div>
+
+            <div class="nitro-box">
+                <div class="cylinder-wrap" title="Nitro Cylinder">
+                    <div class="cylinder-cap"></div>
+                    <div class="cylinder-fill" id="nitro-fill"></div>
+                    <div class="cylinder-text" id="nitro-pct">0%</div>
+                </div>
+                <button id="nitro-btn" disabled>BOOST</button>
+            </div>
         </div>
 
         <div id="overlay">
-            <h1 id="title-text">Turbo Racer</h1>
-            <p id="desc-text">ٹریفک سے بچیں، سکے جمع کریں اور زیادہ سے زیادہ اسکور بنائیں!</p>
-            <div class="stats-box" id="final-stats" style="display: none;">
-                <div>آپ کا اسکور: <strong id="final-score" style="color:#2ecc71;">0</strong></div>
-                <div>بہترین اسکور: <strong id="final-best" style="color:#f1c40f;">0</strong></div>
+            <h1 id="overlay-title">TURBO RACER PRO</h1>
+            <p id="overlay-sub" style="font-size:13px; color:#94a3b8;">اسپورٹی کارز، اسپیشل پاورز، بھرنے والا نائٹرو سلنڈر اور مشنز</p>
+
+            <div class="guide-list" id="guide-box">
+                <div>⚡ <b>بجلی/انرجی آئٹم:</b> سلنڈر تیزی سے بھرتا ہے</div>
+                <div>🛡️ <b>شیلڈ آئٹم:</b> ٹکر سے وقتی تحفظ دیتا ہے</div>
+                <div>🧲 <b>میگنیٹ آئٹم:</b> قریبی سکے کھینچتا ہے</div>
+                <div>🔥 <b>سلنڈر بوسٹ:</b> بھرنے پر BOOST دبا کر زبردست ریس لگائیں</div>
+                <div>🎯 <b>ٹاسکس:</b> مشن مکمل کر کے بونس پوائنٹس لیں</div>
             </div>
+
+            <div class="stats-card" id="gameover-card" style="display:none;">
+                <div>اسکور: <b id="end-score" style="color:#34d399;">0</b></div>
+                <div>جمع شدہ سکے: <b id="end-coins" style="color:#fbbf24;">0</b></div>
+                <div>مکمل ٹاسکس: <b id="end-tasks" style="color:#38bdf8;">0</b></div>
+                <div>بہترین اسکور: <b id="end-best" style="color:#facc15;">0</b></div>
+            </div>
+
             <button id="start-btn">گیم شروع کریں</button>
         </div>
     </div>
 
-    <!-- نیچے والا ایڈ بینر -->
-    <div class="ad-slot" id="bottom-ad" style="border-top: 1px solid #333; border-bottom: none;">
-        ADVERTISEMENT SPACE (BOTTOM BANNER)
-    </div>
+    <div class="ad-slot bottom" id="bottom-ad">ADVERTISEMENT SPACE (BOTTOM BANNER)</div>
 
     <script>
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        const overlay = document.getElementById('overlay');
-        const startBtn = document.getElementById('start-btn');
-        const scoreEl = document.getElementById('score');
-        const highScoreEl = document.getElementById('high-score');
-        const finalStats = document.getElementById('final-stats');
-        const finalScoreEl = document.getElementById('final-score');
-        const finalBestEl = document.getElementById('final-best');
-        const titleText = document.getElementById('title-text');
-        const descText = document.getElementById('desc-text');
 
-        // کینوس کا سائز سیٹ کرنا
+        const scoreEl = document.getElementById('score');
+        const coinsCountEl = document.getElementById('coins-count');
+        const highScoreEl = document.getElementById('high-score');
+        const taskTextEl = document.getElementById('task-text');
+        const taskRewardEl = document.getElementById('task-reward');
+        const toastEl = document.getElementById('toast');
+
+        const nitroFillEl = document.getElementById('nitro-fill');
+        const nitroPctEl = document.getElementById('nitro-pct');
+        const nitroBtn = document.getElementById('nitro-btn');
+
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlay-title');
+        const overlaySub = document.getElementById('overlay-sub');
+        const guideBox = document.getElementById('guide-box');
+        const gameoverCard = document.getElementById('gameover-card');
+        const startBtn = document.getElementById('start-btn');
+
+        const endScoreEl = document.getElementById('end-score');
+        const endCoinsEl = document.getElementById('end-coins');
+        const endTasksEl = document.getElementById('end-tasks');
+        const endBestEl = document.getElementById('end-best');
+
         function resizeCanvas() {
             const container = document.getElementById('game-container');
             canvas.width = container.clientWidth;
@@ -212,17 +404,19 @@
         window.addEventListener('resize', resizeCanvas);
         resizeCanvas();
 
-        // ساؤنڈ ایفیکٹس (Web Audio API)
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(freq, type, duration) {
+        // آواز کے سادہ ایفیکٹس
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.08) {
             try {
+                if (!audioCtx) audioCtx = new AudioCtx();
                 if (audioCtx.state === 'suspended') audioCtx.resume();
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
                 osc.start();
@@ -230,277 +424,622 @@
             } catch (e) {}
         }
 
-        // گیم ویری ایبلز
-        let gameRunning = false;
-        let score = 0;
-        let highScore = localStorage.getItem('turboRacerHighScore') || 0;
-        highScoreEl.innerText = highScore;
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('show');
+            setTimeout(() => toastEl.classList.remove('show'), 1800);
+        }
 
-        let speed = 5;
+        // گیم اسٹیٹ
+        let running = false;
+        let animId = null;
+        let score = 0;
+        let coinsCollected = 0;
+        let tasksCompleted = 0;
+        let highScore = Number(localStorage.getItem('turboRacerHighScore') || 0);
+        highScoreEl.textContent = highScore;
+
+        let baseSpeed = 5.5;
         let roadOffset = 0;
+        let treeOffset = 0;
+
+        // نائٹرو سلنڈر (0 سے 100)
+        let nitroCharge = 25;
+        let nitroActive = false;
+        let nitroTimer = 0;
+
+        // اسپیشل پاور ٹائمرز
+        let shieldTimer = 0;
+        let magnetTimer = 0;
+
         let enemies = [];
         let coins = [];
-        let animationId;
+        let powerups = [];
+        let particles = [];
 
-        // پلیئر کی گاڑی
         const player = {
-            width: 44,
-            height: 76,
+            w: 46,
+            h: 82,
             x: 0,
             y: 0,
-            speedX: 6,
-            color: '#e74c3c'
+            vx: 6.5,
+            color: '#ef4444',
+            accent: '#fca5a5'
         };
 
-        // کنٹرول اسٹیٹس
-        let keys = { left: false, right: false };
+        // ٹاسک سسٹم
+        const taskTemplates = [
+            { type: 'coins', target: 10, label: (n, t) => `ٹاسک: ${t} سکے جمع کریں (${n}/${t})`, reward: 150 },
+            { type: 'overtake', target: 8, label: (n, t) => `ٹاسک: ${t} گاڑیوں سے آگے نکلیں (${n}/${t})`, reward: 180 },
+            { type: 'nitro', target: 2, label: (n, t) => `ٹاسک: ${t} بار نائٹرو بوسٹ کریں (${n}/${t})`, reward: 200 },
+            { type: 'powerup', target: 3, label: (n, t) => `ٹاسک: ${t} اسپیشل آئٹم لیں (${n}/${t})`, reward: 160 }
+        ];
 
-        // کی بورڈ کنٹرولز
+        let currentTask = null;
+        let taskProgress = 0;
+        let taskIndex = 0;
+
+        function assignTask() {
+            const tpl = taskTemplates[taskIndex % taskTemplates.length];
+            const scale = Math.floor(taskIndex / taskTemplates.length);
+            currentTask = {
+                type: tpl.type,
+                target: tpl.target + scale * 2,
+                label: tpl.label,
+                reward: tpl.reward + scale * 50
+            };
+            taskProgress = 0;
+            updateTaskUI();
+        }
+
+        function updateTaskUI() {
+            if (!currentTask) return;
+            taskTextEl.textContent = currentTask.label(Math.min(taskProgress, currentTask.target), currentTask.target);
+            taskRewardEl.textContent = `+${currentTask.reward}`;
+        }
+
+        function advanceTask(type, amount = 1) {
+            if (!currentTask || currentTask.type !== type) return;
+            taskProgress += amount;
+            if (taskProgress >= currentTask.target) {
+                score += currentTask.reward;
+                tasksCompleted += 1;
+                playTone(980, 'triangle', 0.22, 0.11);
+                showToast(`ٹاسک مکمل! +${currentTask.reward} بونس`);
+                taskIndex += 1;
+                assignTask();
+            } else {
+                updateTaskUI();
+            }
+        }
+
+        function updateNitroUI() {
+            const pct = Math.max(0, Math.min(100, Math.floor(nitroCharge)));
+            nitroFillEl.style.height = `${pct}%`;
+            nitroPctEl.textContent = `${pct}%`;
+
+            nitroBtn.classList.remove('ready', 'active');
+            if (nitroActive) {
+                nitroBtn.disabled = true;
+                nitroBtn.classList.add('active');
+                nitroBtn.textContent = 'BOOSTING!';
+            } else if (nitroCharge >= 35) {
+                nitroBtn.disabled = false;
+                nitroBtn.classList.add('ready');
+                nitroBtn.textContent = 'NITRO GO';
+            } else {
+                nitroBtn.disabled = true;
+                nitroBtn.textContent = 'CHARGING';
+            }
+        }
+
+        function triggerNitro() {
+            if (nitroActive || nitroCharge < 35 || !running) return;
+            nitroActive = true;
+            nitroTimer = 150; // تقریباً 2.5 سیکنڈ تیز ریس
+            nitroCharge = Math.max(0, nitroCharge - 35);
+            playTone(620, 'sawtooth', 0.25, 0.1);
+            advanceTask('nitro', 1);
+            updateNitroUI();
+        }
+
+        // کنٹرولز
+        const keys = { left: false, right: false };
         window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
-            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+            if (e.key === ' ' || e.key === 'Shift') {
+                e.preventDefault();
+                triggerNitro();
+            }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
-            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
         });
 
-        // موبائل ٹچ بٹن کنٹرولز
         const leftBtn = document.getElementById('left-btn');
         const rightBtn = document.getElementById('right-btn');
 
-        leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
-        leftBtn.addEventListener('touchend', (e) => { e.preventDefault(); keys.left = false; });
-        leftBtn.addEventListener('mousedown', () => keys.left = true);
-        leftBtn.addEventListener('mouseup', () => keys.left = false);
+        function bindHold(btn, dir) {
+            btn.addEventListener('touchstart', (e) => { e.preventDefault(); keys[dir] = true; }, { passive: false });
+            btn.addEventListener('touchend', (e) => { e.preventDefault(); keys[dir] = false; }, { passive: false });
+            btn.addEventListener('mousedown', () => { keys[dir] = true; });
+            btn.addEventListener('mouseup', () => { keys[dir] = false; });
+            btn.addEventListener('mouseleave', () => { keys[dir] = false; });
+        }
+        bindHold(leftBtn, 'left');
+        bindHold(rightBtn, 'right');
 
-        rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
-        rightBtn.addEventListener('touchend', (e) => { e.preventDefault(); keys.right = false; });
-        rightBtn.addEventListener('mousedown', () => keys.right = true);
-        rightBtn.addEventListener('mouseup', () => keys.right = false);
+        nitroBtn.addEventListener('click', triggerNitro);
+        nitroBtn.addEventListener('touchstart', (e) => { e.preventDefault(); triggerNitro(); }, { passive: false });
 
-        // گاڑی ڈرا کرنے کا فنکشن
-        function drawCar(x, y, w, h, color, isPlayer = false) {
+        // زیادہ تفصیلی گاڑی ڈرا کرنے کا فنکشن
+        function drawDetailedCar(x, y, w, h, bodyColor, trimColor, isPlayer = false) {
             ctx.save();
-            // گاڑی کا سایہ
-            ctx.fillStyle = 'rgba(0,0,0,0.4)';
-            ctx.fillRect(x + 4, y + 6, w, h);
 
-            // باڈی
-            ctx.fillStyle = color;
+            // سایہ
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, 8);
+            ctx.roundRect(x + 4, y + 7, w, h, 10);
             ctx.fill();
 
-            // چھت اور شیشے
-            ctx.fillStyle = '#1a252f';
+            // ٹائرز (چاروں کونوں پر)
+            ctx.fillStyle = '#090d16';
+            const tw = 6, th = 16;
+            ctx.fillRect(x - 3, y + 11, tw, th);
+            ctx.fillRect(x + w - 3, y + 11, tw, th);
+            ctx.fillRect(x - 3, y + h - 27, tw, th);
+            ctx.fillRect(x + w - 3, y + h - 27, tw, th);
+
+            // گاڑی کی باڈی (گریڈینٹ کے ساتھ)
+            const grad = ctx.createLinearGradient(x, y, x + w, y);
+            grad.addColorStop(0, bodyColor);
+            grad.addColorStop(0.5, trimColor);
+            grad.addColorStop(1, bodyColor);
+
+            ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.roundRect(x + 6, y + 16, w - 12, h - 32, 4);
+            ctx.roundRect(x, y, w, h, 11);
             ctx.fill();
 
-            // ہیڈ لائٹس
-            ctx.fillStyle = isPlayer ? '#f1c40f' : '#ffffff';
-            ctx.fillRect(x + 6, isPlayer ? y + 2 : y + h - 5, 8, 4);
-            ctx.fillRect(x + w - 14, isPlayer ? y + 2 : y + h - 5, 8, 4);
+            // درمیانی اسپورٹس اسٹرپ
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.fillRect(x + w * 0.44, y + 4, w * 0.12, h - 8);
 
-            // ٹائر
-            ctx.fillStyle = '#000';
-            ctx.fillRect(x - 3, y + 10, 3, 14);
-            ctx.fillRect(x + w, y + 10, 3, 14);
-            ctx.fillRect(x - 3, y + h - 24, 3, 14);
-            ctx.fillRect(x + w, y + h - 24, 3, 14);
+            // فرنٹ اور رئیر ونڈ شیلڈ (شیشے)
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.roundRect(x + 6, y + 18, w - 12, 13, 4);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.roundRect(x + 6, y + h - 30, w - 12, 11, 4);
+            ctx.fill();
+
+            // چھت (Roof)
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.roundRect(x + 7, y + 33, w - 14, h - 65, 5);
+            ctx.fill();
+
+            // شیشوں پر روشنی کی چمک
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x + 9, y + 28);
+            ctx.lineTo(x + 17, y + 20);
+            ctx.stroke();
+
+            // سائیڈ مررز
+            ctx.fillStyle = bodyColor;
+            ctx.fillRect(x - 4, y + 24, 4, 6);
+            ctx.fillRect(x + w, y + 24, 4, 6);
+
+            // لائٹس (ہیڈ لائٹس اور ٹیل لائٹس)
+            if (isPlayer) {
+                ctx.fillStyle = '#fef08a';
+                ctx.fillRect(x + 6, y + 1, 9, 4);
+                ctx.fillRect(x + w - 15, y + 1, 9, 4);
+
+                ctx.fillStyle = '#ff2a2a';
+                ctx.fillRect(x + 6, y + h - 4, 9, 4);
+                ctx.fillRect(x + w - 15, y + h - 4, 9, 4);
+
+                // نائٹرو فلیم ایفیکٹ
+                if (nitroActive) {
+                    const flameH = 14 + Math.random() * 14;
+                    ctx.fillStyle = '#38bdf8';
+                    ctx.beginPath();
+                    ctx.moveTo(x + 11, y + h);
+                    ctx.lineTo(x + 16, y + h + flameH);
+                    ctx.lineTo(x + 21, y + h);
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(x + w - 21, y + h);
+                    ctx.lineTo(x + w - 16, y + h + flameH);
+                    ctx.lineTo(x + w - 11, y + h);
+                    ctx.fill();
+                }
+
+                // شیلڈ کا دائرہ
+                if (shieldTimer > 0) {
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(x + w / 2, y + h / 2, w * 0.72, h * 0.62, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = '#f8fafc';
+                ctx.fillRect(x + 6, y + h - 4, 8, 3);
+                ctx.fillRect(x + w - 14, y + h - 4, 8, 3);
+            }
+
             ctx.restore();
         }
 
-        // سڑک ڈرا کرنا
-        function drawRoad() {
-            const roadMargin = 25;
-            // گھاس/سائیڈ ایریا
-            ctx.fillStyle = '#27ae60';
+        function drawSceneryAndRoad(currentSpeed) {
+            const margin = 28;
+            const roadW = canvas.width - margin * 2;
+
+            // اطراف کا ماحول
+            ctx.fillStyle = '#14532d';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // سڑک کی پٹی (بارڈر)
-            ctx.fillStyle = '#ecf0f1';
-            ctx.fillRect(roadMargin - 5, 0, canvas.width - (roadMargin * 2) + 10, canvas.height);
+            // سڑک کے کنارے درخت / جھاڑیاں
+            treeOffset = (treeOffset + currentSpeed) % 90;
+            for (let y = -60 + treeOffset; y < canvas.height + 60; y += 90) {
+                // بائیں درخت
+                ctx.fillStyle = '#166534';
+                ctx.beginPath();
+                ctx.arc(13, y, 9, 0, Math.PI * 2);
+                ctx.fill();
+
+                // دائیں درخت
+                ctx.beginPath();
+                ctx.arc(canvas.width - 13, y + 40, 9, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // سفید شولڈر لائن
+            ctx.fillStyle = '#e2e8f0';
+            ctx.fillRect(margin - 4, 0, roadW + 8, canvas.height);
 
             // اسفالٹ سڑک
-            ctx.fillStyle = '#34495e';
-            ctx.fillRect(roadMargin, 0, canvas.width - (roadMargin * 2), canvas.height);
+            const roadGrad = ctx.createLinearGradient(margin, 0, margin + roadW, 0);
+            roadGrad.addColorStop(0, '#1e293b');
+            roadGrad.addColorStop(0.5, '#334155');
+            roadGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = roadGrad;
+            ctx.fillRect(margin, 0, roadW, canvas.height);
 
-            // سڑک کی درمیانی لائنیں
-            ctx.strokeStyle = '#f1c40f';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([30, 30]);
+            // لین لائنز
+            roadOffset = (roadOffset + currentSpeed) % 64;
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([28, 36]);
             ctx.lineDashOffset = -roadOffset;
 
-            const laneWidth = (canvas.width - (roadMargin * 2)) / 3;
+            const laneW = roadW / 3;
             for (let i = 1; i <= 2; i++) {
                 ctx.beginPath();
-                ctx.moveTo(roadMargin + laneWidth * i, 0);
-                ctx.lineTo(roadMargin + laneWidth * i, canvas.height);
+                ctx.moveTo(margin + laneW * i, 0);
+                ctx.lineTo(margin + laneW * i, canvas.height);
                 ctx.stroke();
             }
             ctx.setLineDash([]);
+
+            // نائٹرو بوسٹ کے دوران اسپیڈ لکیریں
+            if (nitroActive) {
+                ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
+                ctx.lineWidth = 2;
+                for (let i = 0; i < 12; i++) {
+                    const lx = margin + Math.random() * roadW;
+                    const ly = Math.random() * canvas.height;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, ly);
+                    ctx.lineTo(lx, ly + 45);
+                    ctx.stroke();
+                }
+            }
         }
 
-        // دشمن گاڑیاں اور سکے پیدا کرنا
-        const enemyColors = ['#3498db', '#9b59b6', '#e67e22', '#1abc9c', '#95a5a6'];
-        function spawnObjects() {
-            const roadMargin = 30;
-            const playableWidth = canvas.width - (roadMargin * 2) - 44;
+        const carPalette = [
+            { body: '#2563eb', trim: '#93c5fd' },
+            { body: '#7c3aed', trim: '#c4b5fd' },
+            { body: '#d97706', trim: '#fcd34d' },
+            { body: '#0d9488', trim: '#5eead4' },
+            { body: '#db2777', trim: '#f9a8d4' },
+            { body: '#475569', trim: '#cbd5e1' }
+        ];
 
-            if (Math.random() < 0.025) {
-                const x = roadMargin + Math.random() * playableWidth;
-                // چیک کریں کہ گاڑیاں آپس میں نہ چپکیں
-                const tooClose = enemies.some(e => Math.abs(e.y - (-90)) < 140);
-                if (!tooClose) {
+        const powerTypes = [
+            { kind: 'nitro', icon: '⚡', color: '#facc15', label: '+35% نائٹرو!' },
+            { kind: 'shield', icon: '🛡️', color: '#38bdf8', label: 'شیلڈ آن!' },
+            { kind: 'magnet', icon: '🧲', color: '#f472b6', label: 'کوائن میگنیٹ!' }
+        ];
+
+        function spawnEntities(currentSpeed) {
+            const margin = 34;
+            const playableW = canvas.width - margin * 2 - player.w;
+
+            // حریف گاڑیاں
+            if (Math.random() < 0.024) {
+                const x = margin + Math.random() * playableW;
+                const overlap = enemies.some(e => Math.abs(e.y - (-95)) < 155);
+                if (!overlap) {
+                    const pal = carPalette[Math.floor(Math.random() * carPalette.length)];
                     enemies.push({
-                        x: x,
-                        y: -90,
-                        width: 44,
-                        height: 76,
-                        speed: speed * (0.6 + Math.random() * 0.3),
-                        color: enemyColors[Math.floor(Math.random() * enemyColors.length)]
+                        x,
+                        y: -95,
+                        w: 46,
+                        h: 82,
+                        speed: currentSpeed * (0.58 + Math.random() * 0.25),
+                        body: pal.body,
+                        trim: pal.trim
                     });
                 }
             }
 
-            if (Math.random() < 0.02) {
-                const x = roadMargin + 15 + Math.random() * (playableWidth - 20);
+            // سکے
+            if (Math.random() < 0.022) {
+                const x = margin + 16 + Math.random() * (playableW - 24);
                 coins.push({
-                    x: x,
+                    x,
+                    y: -25,
+                    r: 11
+                });
+            }
+
+            // اسپیشل پاور آئٹمز
+            if (Math.random() < 0.0065) {
+                const p = powerTypes[Math.floor(Math.random() * powerTypes.length)];
+                const x = margin + 20 + Math.random() * (playableW - 30);
+                powerups.push({
+                    x,
                     y: -30,
-                    radius: 12
+                    r: 15,
+                    kind: p.kind,
+                    icon: p.icon,
+                    color: p.color,
+                    label: p.label
                 });
             }
         }
 
-        // ٹکر چیک کرنا
-        function checkCollision(r1, r2) {
+        function hitRect(a, b) {
             return (
-                r1.x < r2.x + r2.width - 6 &&
-                r1.x + r1.width - 6 > r2.x &&
-                r1.y < r2.y + r2.height - 6 &&
-                r1.y + r1.height - 6 > r2.y
+                a.x < b.x + b.w - 7 &&
+                a.x + a.w - 7 > b.x &&
+                a.y < b.y + b.h - 7 &&
+                a.y + a.h - 7 > b.y
             );
         }
 
-        function gameOver() {
-            gameRunning = false;
-            cancelAnimationFrame(animationId);
-            playSound(120, 'sawtooth', 0.4);
+        function endGame() {
+            running = false;
+            cancelAnimationFrame(animId);
+            playTone(130, 'sawtooth', 0.35, 0.12);
 
             if (score > highScore) {
                 highScore = score;
-                localStorage.setItem('turboRacerHighScore', highScore);
-                highScoreEl.innerText = highScore;
+                localStorage.setItem('turboRacerHighScore', String(highScore));
+                highScoreEl.textContent = highScore;
             }
 
-            titleText.innerText = "Game Over!";
-            descText.innerText = "آپ کی گاڑی ٹکرا گئی۔ دوبارہ کوشش کریں!";
-            finalScoreEl.innerText = score;
-            finalBestEl.innerText = highScore;
-            finalStats.style.display = 'block';
-            startBtn.innerText = "دوبارہ کھیلیں";
+            overlayTitle.textContent = 'GAME OVER';
+            overlaySub.textContent = 'گاڑی ٹکرا گئی، مگر اگلا ریکارڈ آپ کا انتظار کر رہا ہے!';
+            guideBox.style.display = 'none';
+            gameoverCard.style.display = 'block';
+
+            endScoreEl.textContent = score;
+            endCoinsEl.textContent = coinsCollected;
+            endTasksEl.textContent = tasksCompleted;
+            endBestEl.textContent = highScore;
+
+            startBtn.textContent = 'دوبارہ کھیلیں';
             overlay.style.display = 'flex';
         }
 
-        function update() {
-            if (!gameRunning) return;
+        function loop() {
+            if (!running) return;
+
+            // ٹائمرز اور رفتار کا حساب
+            if (nitroActive) {
+                nitroTimer -= 1;
+                if (nitroTimer <= 0) {
+                    nitroActive = false;
+                    updateNitroUI();
+                }
+            } else {
+                // وقت کے ساتھ سلنڈر آہستہ آہستہ بھرتا ہے
+                nitroCharge = Math.min(100, nitroCharge + 0.09);
+                updateNitroUI();
+            }
+
+            if (shieldTimer > 0) shieldTimer -= 1;
+            if (magnetTimer > 0) magnetTimer -= 1;
+
+            const activeSpeed = nitroActive ? baseSpeed * 1.75 : baseSpeed;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            // سڑک کی حرکت
-            roadOffset += speed;
-            drawRoad();
+            drawSceneryAndRoad(activeSpeed);
 
             // پلیئر کی حرکت
-            const roadMargin = 28;
-            if (keys.left && player.x > roadMargin) {
-                player.x -= player.speedX;
-            }
-            if (keys.right && player.x < canvas.width - roadMargin - player.width) {
-                player.x += player.speedX;
-            }
+            const minX = 32;
+            const maxX = canvas.width - 32 - player.w;
+            if (keys.left) player.x -= player.vx;
+            if (keys.right) player.x += player.vx;
+            player.x = Math.max(minX, Math.min(maxX, player.x));
 
-            drawCar(player.x, player.y, player.width, player.height, player.color, true);
+            drawDetailedCar(player.x, player.y, player.w, player.h, player.color, player.accent, true);
 
-            spawnObjects();
+            spawnEntities(activeSpeed);
 
-            // سکے اپ ڈیٹ اور ڈرا کریں
+            // سکے اپ ڈیٹ کریں
             for (let i = coins.length - 1; i >= 0; i--) {
-                let c = coins[i];
-                c.y += speed;
+                const c = coins[i];
+                c.y += activeSpeed;
+
+                // اگر میگنیٹ آن ہے تو قریبی سکہ پلیئر کی طرف کھینچے گا
+                if (magnetTimer > 0) {
+                    const px = player.x + player.w / 2;
+                    const py = player.y + player.h / 2;
+                    const dx = px - c.x;
+                    const dy = py - c.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < 170 && dist > 1) {
+                        c.x += (dx / dist) * 6;
+                        c.y += (dy / dist) * 6;
+                    }
+                }
 
                 // سکہ ڈرا کریں
                 ctx.beginPath();
-                ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
-                ctx.fillStyle = '#f1c40f';
+                ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#fbbf24';
                 ctx.fill();
                 ctx.lineWidth = 2;
-                ctx.strokeStyle = '#d35400';
+                ctx.strokeStyle = '#b45309';
                 ctx.stroke();
-                ctx.fillStyle = '#d35400';
-                ctx.font = 'bold 12px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('$', c.x, c.y + 4);
 
-                // سکہ پکڑنا
-                if (
-                    player.x < c.x + c.radius &&
-                    player.x + player.width > c.x - c.radius &&
-                    player.y < c.y + c.radius &&
-                    player.y + player.height > c.y - c.radius
-                ) {
-                    score += 50;
-                    playSound(880, 'sine', 0.1);
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 11px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('★', c.x, c.y + 4);
+
+                const hitCoin =
+                    player.x < c.x + c.r &&
+                    player.x + player.w > c.x - c.r &&
+                    player.y < c.y + c.r &&
+                    player.y + player.h > c.y - c.r;
+
+                if (hitCoin) {
+                    score += 30;
+                    coinsCollected += 1;
+                    nitroCharge = Math.min(100, nitroCharge + 4);
+                    playTone(860, 'sine', 0.09, 0.08);
+                    advanceTask('coins', 1);
                     coins.splice(i, 1);
                     continue;
                 }
 
-                if (c.y > canvas.height + 30) {
-                    coins.splice(i, 1);
-                }
+                if (c.y > canvas.height + 30) coins.splice(i, 1);
             }
 
-            // دشمن گاڑیاں اپ ڈیٹ کریں
-            for (let i = enemies.length - 1; i >= 0; i--) {
-                let e = enemies[i];
-                e.y += e.speed;
-                drawCar(e.x, e.y, e.width, e.height, e.color);
+            // اسپیشل پاور آئٹمز اپ ڈیٹ کریں
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                const p = powerups[i];
+                p.y += activeSpeed;
 
-                if (checkCollision(player, e)) {
-                    gameOver();
-                    return;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+                ctx.fill();
+                ctx.lineWidth = 2.5;
+                ctx.strokeStyle = p.color;
+                ctx.stroke();
+
+                ctx.font = '15px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.icon, p.x, p.y + 5);
+
+                const hitPower =
+                    player.x < p.x + p.r &&
+                    player.x + player.w > p.x - p.r &&
+                    player.y < p.y + p.r &&
+                    player.y + player.h > p.y - p.r;
+
+                if (hitPower) {
+                    playTone(720, 'triangle', 0.16, 0.1);
+                    showToast(p.label);
+                    advanceTask('powerup', 1);
+
+                    if (p.kind === 'nitro') {
+                        nitroCharge = Math.min(100, nitroCharge + 35);
+                        updateNitroUI();
+                    } else if (p.kind === 'shield') {
+                        shieldTimer = 360; // تقریباً 6 سیکنڈ شیلڈ
+                    } else if (p.kind === 'magnet') {
+                        magnetTimer = 420; // تقریباً 7 سیکنڈ میگنیٹ
+                    }
+
+                    powerups.splice(i, 1);
+                    continue;
                 }
 
-                if (e.y > canvas.height + 90) {
+                if (p.y > canvas.height + 35) powerups.splice(i, 1);
+            }
+
+            // حریف گاڑیاں اپ ڈیٹ کریں
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                e.y += nitroActive ? e.speed * 1.25 : e.speed;
+
+                drawDetailedCar(e.x, e.y, e.w, e.h, e.body, e.trim, false);
+
+                if (hitRect(player, e)) {
+                    if (nitroActive || shieldTimer > 0) {
+                        // نائٹرو بوسٹ یا شیلڈ کے دوران گاڑی ہٹ کر کے سائیڈ پر نکل جاتی ہے
+                        playTone(260, 'square', 0.14, 0.08);
+                        score += 25;
+                        enemies.splice(i, 1);
+                        continue;
+                    } else {
+                        endGame();
+                        return;
+                    }
+                }
+
+                if (e.y > canvas.height + 95) {
                     enemies.splice(i, 1);
-                    score += 10;
-                    // ہر 200 پوائنٹس پر رفتار بڑھائیں
-                    if (score % 200 === 0) {
-                        speed += 0.5;
+                    score += nitroActive ? 25 : 15;
+                    nitroCharge = Math.min(100, nitroCharge + 3);
+                    advanceTask('overtake', 1);
+
+                    if (score > 0 && score % 300 === 0) {
+                        baseSpeed = Math.min(10.5, baseSpeed + 0.4);
                     }
                 }
             }
 
-            scoreEl.innerText = score;
-            animationId = requestAnimationFrame(update);
+            scoreEl.textContent = score;
+            coinsCountEl.textContent = coinsCollected;
+
+            animId = requestAnimationFrame(loop);
         }
 
         function startGame() {
             resizeCanvas();
             score = 0;
-            speed = 5.5;
+            coinsCollected = 0;
+            tasksCompleted = 0;
+            taskIndex = 0;
+            baseSpeed = 5.5;
+            nitroCharge = 35;
+            nitroActive = false;
+            nitroTimer = 0;
+            shieldTimer = 0;
+            magnetTimer = 0;
+
             enemies = [];
             coins = [];
-            player.x = canvas.width / 2 - player.width / 2;
-            player.y = canvas.height - player.height - 105;
-            scoreEl.innerText = '0';
+            powerups = [];
+
+            player.x = canvas.width / 2 - player.w / 2;
+            player.y = canvas.height - player.h - 105;
+
+            scoreEl.textContent = '0';
+            coinsCountEl.textContent = '0';
+            assignTask();
+            updateNitroUI();
+
             overlay.style.display = 'none';
-            gameRunning = true;
-            playSound(440, 'triangle', 0.15);
-            update();
+            running = true;
+            playTone(460, 'triangle', 0.15, 0.09);
+            loop();
         }
 
         startBtn.addEventListener('click', startGame);
