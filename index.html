@@ -436,7 +436,7 @@
             </div>
             <div class="hud-actions-row">
                 <button class="mini-ctrl-btn" id="cam-btn">📷 CAM: CHASE</button>
-                <button class="mini-ctrl-btn" id="steer-mode-btn">🎮 STEER: SLIDE+BTN</button>
+                <button class="mini-ctrl-btn" id="steer-mode-btn">👆 STEER: HOVER/SLIDE</button>
             </div>
             <div class="event-banner">
                 <div style="width:100%;">
@@ -754,8 +754,8 @@
             if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE' || isDragging) return;
             if (lastHoverX !== null) {
                 const deltaX = clientX - lastHoverX;
-                if (Math.abs(deltaX) > 1.5) {
-                    targetLaneX = Math.max(-0.78, Math.min(0.78, targetLaneX + (deltaX / canvas.width) * 2.4));
+                if (Math.abs(deltaX) > 1.2) {
+                    targetLaneX = Math.max(-0.78, Math.min(0.78, targetLaneX + (deltaX / canvas.width) * 2.5));
                 }
             }
             lastHoverX = clientX;
