@@ -445,7 +445,7 @@
             </div>
             <div class="hud-actions-row">
                 <button class="mini-ctrl-btn" id="cam-btn">📷 CAM: CHASE</button>
-                <button class="mini-ctrl-btn" id="steer-mode-btn">🎮 STEER: BUTTONS</button>
+                <button class="mini-ctrl-btn" id="steer-mode-btn">👆 STEER: TAP L/R</button>
             </div>
             <div class="event-banner">
                 <div style="width:100%;">
@@ -490,7 +490,7 @@
         <!-- Event Hub & Game Over Overlay -->
         <div id="screen-overlay">
             <div class="game-logo" id="screen-title">3D HIGHWAY FURY</div>
-            <div class="subtitle" id="screen-sub">Button Steering, Helicopter Drops & Multi-Cam 3D</div>
+            <div class="subtitle" id="screen-sub">Tap Left/Right Screen, Helicopter Drops & Multi-Cam 3D</div>
 
             <div class="events-grid" id="events-grid">
                 <div class="event-card selected" data-event="coins">
@@ -523,7 +523,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                🎮 Use ◀ / ▶ Buttons (or Arrow / A-D Keys) • 🚁 Heli Drops
+                👆 Tap Left/Right Screen (No Swipe) or use ◀ / ▶ Buttons
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -643,9 +643,9 @@
         let steerSpeedMultiplier = 1.0;
         steerModeBtn.addEventListener('click', () => {
             steerSpeedMultiplier = steerSpeedMultiplier === 1.0 ? 1.35 : 1.0;
-            steerModeBtn.textContent = steerSpeedMultiplier > 1.0 ? '🎮 STEER: FAST BTN' : '🎮 STEER: BUTTONS';
+            steerModeBtn.textContent = steerSpeedMultiplier > 1.0 ? '👆 STEER: FAST TAP' : '👆 STEER: TAP L/R';
             beep(580, 'triangle', 0.08, 0.07);
-            showToast(steerSpeedMultiplier > 1.0 ? 'FAST BUTTON STEERING' : 'STANDARD BUTTON STEERING');
+            showToast(steerSpeedMultiplier > 1.0 ? 'FAST TAP STEERING' : 'TAP LEFT/RIGHT STEERING');
         });
 
         const EVENTS = {
@@ -727,6 +727,37 @@
         let heli = null;
 
         const keys = { left: false, right: false };
+        const screenTap = { left: false, right: false };
+
+        function setScreenSideFromX(clientX) {
+            if (!running) return;
+            const rect = canvas.getBoundingClientRect();
+            const midX = rect.left + rect.width * 0.5;
+            if (clientX < midX) {
+                screenTap.left = true;
+                screenTap.right = false;
+            } else {
+                screenTap.right = true;
+                screenTap.left = false;
+            }
+        }
+
+        function clearScreenTap() {
+            screenTap.left = false;
+            screenTap.right = false;
+        }
+
+        // Tap left or right side of screen (no swipe/drag movement)
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) setScreenSideFromX(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchend', clearScreenTap);
+        canvas.addEventListener('touchcancel', clearScreenTap);
+
+        canvas.addEventListener('mousedown', (e) => {
+            setScreenSideFromX(e.clientX);
+        });
+        window.addEventListener('mouseup', clearScreenTap);
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
@@ -1255,6 +1286,7 @@
 
         function endGame() {
             running = false;
+            clearScreenTap();
             isBraking = false;
             brakeBtn.classList.remove('pressed');
             cancelAnimationFrame(rafId);
@@ -1309,8 +1341,8 @@
 
             const prevLane = playerLaneX;
             const step = 0.036 * steerSpeedMultiplier;
-            if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - step);
-            if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + step);
+            if (keys.left || screenTap.left) targetLaneX = Math.max(-0.78, targetLaneX - step);
+            if (keys.right || screenTap.right) targetLaneX = Math.min(0.78, targetLaneX + step);
             playerLaneX += (targetLaneX - playerLaneX) * 0.25;
             carTilt = (playerLaneX - prevLane) * 18;
 
@@ -1446,6 +1478,7 @@
             playerLaneX = 0;
             targetLaneX = 0;
             carTilt = 0;
+            clearScreenTap();
             isBraking = false;
             hornTimer = 0;
             nitroCharge = 40;
@@ -1474,7 +1507,7 @@
 
         changeEventBtn.addEventListener('click', () => {
             screenTitle.textContent = '3D HIGHWAY FURY';
-            screenSub.textContent = 'Button Steering, Helicopter Drops & Multi-Cam 3D';
+            screenSub.textContent = 'Tap Left/Right Screen, Helicopter Drops & Multi-Cam 3D';
             summaryBox.style.display = 'none';
             changeEventBtn.style.display = 'none';
             eventsGrid.style.display = 'grid';
