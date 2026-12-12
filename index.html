@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>3D Turbo Highway Fury - Pro Cockpit</title>
+    <title>3D Turbo Highway Fury - Helicopter Edition</title>
     <style>
         * {
             margin: 0;
@@ -314,7 +314,7 @@
             text-align: center;
         }
         .game-logo {
-            font-size: 25px;
+            font-size: 24px;
             font-weight: 900;
             letter-spacing: 1.5px;
             background: linear-gradient(90deg, #facc15, #f97316, #ef4444);
@@ -396,6 +396,7 @@
             cursor: pointer;
             box-shadow: 0 8px 22px rgba(239, 68, 68, 0.45);
         }
+        .primary-btn:active { transform: scale(0.96); }
         .secondary-btn {
             margin-top: 10px;
             background: transparent;
@@ -428,7 +429,7 @@
             <div class="event-banner">
                 <div style="width:100%;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span id="hud-event-title" style="font-weight:700; color:#e0f2fe;">Event: Coin Rush (0/25)</span>
+                        <span id="hud-event-title" style="font-weight:700; color:#e0f2fe;">Coin Rush: 0 / 25</span>
                         <span id="hud-event-reward" style="color:#34d399; font-weight:800;">+500 PTS</span>
                     </div>
                     <div class="progress-track">
@@ -444,7 +445,6 @@
 
         <!-- Split Cockpit Controls: Left Cluster + Right Cluster -->
         <div id="cockpit-controls">
-            <!-- Left Side: Brake, Horn & Left Turn -->
             <div class="side-cluster">
                 <div class="action-row">
                     <button class="pedal-btn brake" id="btn-brake">🛑 BRAKE</button>
@@ -453,7 +453,6 @@
                 <div class="round-btn" id="btn-left">◀</div>
             </div>
 
-            <!-- Right Side: Nitro Tank/Button & Right Turn -->
             <div class="side-cluster">
                 <div class="nitro-unit">
                     <div class="tank">
@@ -470,7 +469,7 @@
         <!-- Event Hub & Game Over Overlay -->
         <div id="screen-overlay">
             <div class="game-logo" id="screen-title">3D HIGHWAY FURY</div>
-            <div class="subtitle" id="screen-sub">Select an Event Badge & Hit the Asphalt</div>
+            <div class="subtitle" id="screen-sub">Helicopter Drops, Event Badges & Multi-Cam 3D</div>
 
             <div class="events-grid" id="events-grid">
                 <div class="event-card selected" data-event="coins">
@@ -503,7 +502,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                👆 Slide screen, use L/R buttons, or toggle Tilt steering • 📷 3 Camera Views
+                🚁 Watch for Helicopter drops • 👆 Slide or L/R buttons • 📷 3 Cams
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -564,7 +563,6 @@
         window.addEventListener('resize', resize);
         resize();
 
-        // Sound Synthesizer (Engine, Horn, Brake, Pickups)
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
         function ensureAudio() {
@@ -612,7 +610,6 @@
             setTimeout(() => toast.classList.remove('show'), 1800);
         }
 
-        // Camera Modes: 0 = Chase, 1 = Hood, 2 = High Action
         const CAM_MODES = ['CHASE', 'HOOD', 'HIGH'];
         let camIndex = 0;
         camBtn.addEventListener('click', () => {
@@ -622,10 +619,8 @@
             showToast(`CAMERA: ${CAM_MODES[camIndex]} VIEW`);
         });
 
-        // Steering Modes: 'SLIDE_BTN' or 'TILT_SLIDE'
         let steerMode = 'SLIDE_BTN';
         let tiltGamma = 0;
-
         window.addEventListener('deviceorientation', (e) => {
             if (typeof e.gamma === 'number') {
                 tiltGamma = Math.max(-25, Math.min(25, e.gamma));
@@ -651,7 +646,6 @@
             beep(580, 'triangle', 0.08, 0.07);
         });
 
-        // Event Definitions
         const EVENTS = {
             coins: { title: 'Coin Rush', target: 25, reward: 500 },
             overtake: { title: 'Traffic Master', target: 20, reward: 750 },
@@ -670,19 +664,18 @@
             });
         });
 
-        // 3D Perspective Projection with Camera Angles
         function project(laneX, z) {
             let horizonRatio = 0.24;
             let bottomRatio = 0.96;
             let baseScale = 0.22;
             let spanScale = 0.95;
 
-            if (camIndex === 1) { // Hood Cam (closer, lower horizon)
+            if (camIndex === 1) {
                 horizonRatio = 0.30;
                 bottomRatio = 0.99;
                 baseScale = 0.25;
                 spanScale = 1.15;
-            } else if (camIndex === 2) { // High Action Cam (higher horizon, wider view)
+            } else if (camIndex === 2) {
                 horizonRatio = 0.19;
                 bottomRatio = 0.93;
                 baseScale = 0.20;
@@ -700,7 +693,6 @@
             return { x, y, scale, horizonY };
         }
 
-        // Game State
         let running = false;
         let rafId = null;
         let score = 0;
@@ -727,8 +719,12 @@
 
         let traffic = [];
         let pickups = [];
+        let airDrops = [];
 
-        // Screen Drag & Keyboard & Button Controls
+        // Helicopter state
+        let heliCooldown = 360;
+        let heli = null; // { x, y, vx, dropTimer, dropsLeft, rotorAngle }
+
         const keys = { left: false, right: false };
         let isDragging = false;
         let dragStartX = 0;
@@ -791,7 +787,6 @@
         bindSteer(document.getElementById('btn-left'), 'left');
         bindSteer(document.getElementById('btn-right'), 'right');
 
-        // Brake Hold
         function setBrake(val) {
             isBraking = val;
             brakeBtn.classList.toggle('pressed', val);
@@ -802,7 +797,6 @@
         brakeBtn.addEventListener('mouseup', () => setBrake(false));
         brakeBtn.addEventListener('mouseleave', () => setBrake(false));
 
-        // Horn Action
         function triggerHorn() {
             if (!running) return;
             hornTimer = 25;
@@ -983,13 +977,155 @@
             }
         }
 
+        function drawHelicopter() {
+            if (!heli) return;
+            ctx.save();
+            ctx.translate(heli.x, heli.y + Math.sin(heli.rotorAngle * 0.25) * 4);
+
+            // Tail Boom & Fin
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-34, -3, 24, 6);
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.moveTo(-36, -10);
+            ctx.lineTo(-28, -3);
+            ctx.lineTo(-34, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            // Main Fuselage
+            ctx.fillStyle = '#334155';
+            ctx.beginPath();
+            ctx.ellipse(2, 0, 18, 11, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cockpit Glass
+            ctx.fillStyle = '#38bdf8';
+            ctx.beginPath();
+            ctx.ellipse(10, -1, 8, 6, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Landing Skids
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-10, 12);
+            ctx.lineTo(14, 12);
+            ctx.moveTo(-5, 8);
+            ctx.lineTo(-5, 12);
+            ctx.moveTo(9, 8);
+            ctx.lineTo(9, 12);
+            ctx.stroke();
+
+            // Spinning Main Rotor Blades
+            const bladeHalfW = Math.abs(Math.cos(heli.rotorAngle)) * 28 + 4;
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(2 - bladeHalfW, -13, bladeHalfW * 2, 2.5);
+            ctx.fillRect(0, -13, 4, 4);
+
+            ctx.restore();
+        }
+
+        function updateHelicopter(currentSpeed) {
+            if (!heli) {
+                heliCooldown -= 1;
+                if (heliCooldown <= 0) {
+                    const horizonY = project(0, 0).horizonY;
+                    const fromLeft = Math.random() < 0.5;
+                    heli = {
+                        x: fromLeft ? -30 : canvas.width + 30,
+                        y: Math.max(76, horizonY - 22),
+                        vx: fromLeft ? 2.1 : -2.1,
+                        dropTimer: 32,
+                        dropsLeft: 3,
+                        rotorAngle: 0
+                    };
+                    showToast('🚁 HELICOPTER INBOUND! WATCH OUT!');
+                    beep(520, 'square', 0.14, 0.07);
+                }
+                return;
+            }
+
+            heli.x += heli.vx;
+            heli.rotorAngle += 0.75;
+
+            // Keep over road area while dropping hazards
+            const inRoadBand = heli.x > canvas.width * 0.22 && heli.x < canvas.width * 0.78;
+            if (inRoadBand && heli.dropsLeft > 0) {
+                heli.dropTimer -= 1;
+                if (heli.dropTimer <= 0) {
+                    const lanes = [-0.66, 0, 0.66];
+                    const lane = lanes[Math.floor(Math.random() * lanes.length)];
+                    airDrops.push({
+                        lane,
+                        z: 0.14,
+                        airHeight: 1.0 // drops from sky down to road (0 -> 1)
+                    });
+                    heli.dropsLeft -= 1;
+                    heli.dropTimer = 34;
+                    beep(310, 'triangle', 0.1, 0.07);
+                }
+            }
+
+            if (heli.x < -70 || heli.x > canvas.width + 70) {
+                heli = null;
+                heliCooldown = 420;
+            }
+
+            // Update & Draw Air-Dropped Obstacles
+            for (let i = airDrops.length - 1; i >= 0; i--) {
+                const drop = airDrops[i];
+                drop.z += currentSpeed * 0.92;
+                drop.airHeight = Math.max(0, drop.airHeight - 0.032);
+
+                const pos = project(drop.lane, drop.z);
+                const r = 13 * pos.scale;
+                const fallOffset = drop.airHeight * (55 * pos.scale);
+
+                // Shadow on road
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+                ctx.beginPath();
+                ctx.ellipse(pos.x, pos.y - r * 0.4, r * 1.1, r * 0.45, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hazard Barrel / Mine
+                const drawY = pos.y - r - fallOffset;
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(pos.x, drawY, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.lineWidth = Math.max(1.5, 2 * pos.scale);
+                ctx.strokeStyle = '#facc15';
+                ctx.stroke();
+
+                ctx.fillStyle = '#fef08a';
+                ctx.font = `bold ${Math.max(9, Math.floor(12 * pos.scale))}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.fillText('!', pos.x, drawY + 4 * pos.scale);
+
+                // Collision once obstacle lands near road level (airHeight < 0.22)
+                if (drop.airHeight < 0.22 && drop.z > 0.87 && drop.z < 0.97 && Math.abs(drop.lane - playerLaneX) < 0.22) {
+                    if (nitroActive || shieldTimer > 0) {
+                        beep(240, 'square', 0.14, 0.08);
+                        score += 35;
+                        airDrops.splice(i, 1);
+                        continue;
+                    } else {
+                        endGame();
+                        return;
+                    }
+                }
+
+                if (drop.z > 1.1) airDrops.splice(i, 1);
+            }
+        }
+
         function draw3DCar(cx, cy, scale, bodyColor, roofColor, isPlayer = false, tilt = 0) {
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(tilt * 0.12);
             ctx.scale(scale, scale);
 
-            // Hood camera shows front bonnet / windshield edge instead of full rear car
             if (isPlayer && camIndex === 1) {
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
                 ctx.beginPath();
@@ -1067,7 +1203,6 @@
             ctx.fillRect(-w * 0.32, -10, 4, 4);
             ctx.fillRect(w * 0.32 - 4, -10, 4, 4);
 
-            // Brighter brake lights when braking
             const brakeGlow = (isPlayer && isBraking) ? '#ff7b7b' : '#ef4444';
             ctx.fillStyle = brakeGlow;
             ctx.shadowColor = '#ef4444';
@@ -1213,7 +1348,6 @@
 
             roadScroll = (roadScroll + currentSpeed * 14) % 14;
 
-            // Steering: Buttons + Optional Tilt + Screen Slide
             const prevLane = playerLaneX;
             if (!isDragging) {
                 if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - 0.034);
@@ -1292,7 +1426,6 @@
             for (let i = traffic.length - 1; i >= 0; i--) {
                 const car = traffic[i];
 
-                // When horn is sounded near a car ahead, it gently shifts to clear space
                 if (hornTimer > 0 && car.z > 0.35 && car.z < 0.88 && Math.abs(car.lane - playerLaneX) < 0.28) {
                     const nudge = car.lane <= 0 ? 0.015 : -0.015;
                     car.lane = Math.max(-0.72, Math.min(0.72, car.lane + nudge));
@@ -1328,8 +1461,13 @@
                 }
             }
 
+            updateHelicopter(currentSpeed);
+            if (!running) return;
+
             const playerPos = project(playerLaneX, 0.92);
             draw3DCar(playerPos.x, playerPos.y, playerPos.scale * 1.05, '#ef4444', '#fca5a5', true, carTilt);
+
+            drawHelicopter();
 
             score += currentSpeed * 12;
             baseSpeed = Math.min(0.021, baseSpeed + 0.0000018);
@@ -1362,6 +1500,9 @@
             magnetTimer = 0;
             traffic = [];
             pickups = [];
+            airDrops = [];
+            heli = null;
+            heliCooldown = 300;
 
             scoreVal.textContent = '0';
             coinVal.textContent = '0';
@@ -1378,7 +1519,7 @@
 
         changeEventBtn.addEventListener('click', () => {
             screenTitle.textContent = '3D HIGHWAY FURY';
-            screenSub.textContent = 'Select an Event Badge & Hit the Asphalt';
+            screenSub.textContent = 'Helicopter Drops, Event Badges & Multi-Cam 3D';
             summaryBox.style.display = 'none';
             changeEventBtn.style.display = 'none';
             eventsGrid.style.display = 'grid';
