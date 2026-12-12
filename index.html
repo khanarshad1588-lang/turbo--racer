@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>3D Turbo Highway Fury - Helicopter Edition</title>
+
+    <!-- Facebook / Social Share Preview & Icon -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://khanarshad1588-lang.github.io/turbo--racer/">
+    <meta property="og:title" content="3D Turbo Highway Fury - Play Free Online">
+    <meta property="og:description" content="Dodge highway traffic, survive helicopter air-drops, trigger Nitro boosts, and unlock badges in 3D!">
+    <meta property="og:image" content="https://khanarshad1588-lang.github.io/turbo--racer/share-icon.png">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M18 44 L24 22 L40 22 L46 44 Z' fill='%23ef4444'/%3E%3Crect x='25' y='25' width='14' height='7' rx='2' fill='%2338bdf8'/%3E%3Ccircle cx='21' cy='46' r='5' fill='%23facc15'/%3E%3Ccircle cx='43' cy='46' r='5' fill='%23facc15'/%3E%3C/svg%3E">
+
     <style>
         * {
             margin: 0;
@@ -414,16 +423,16 @@
 <body>
 
     <div class="ad-slot" id="top-ad">
-        <script type="text/javascript">
-            atOptions = {
-                'key' : '75b28a4d6fbd884e0c36ca37335df154',
-                'format' : 'iframe',
-                'height' : 50,
-                'width' : 320,
-                'params' : {}
-            };
+        <script>
+          atOptions = {
+            'key' : '75b28a4d6fbd884e0c36ca37335df154',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+          };
         </script>
-        <script type="text/javascript" data-cfasync="false" src="https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154"></script>
+        <script data-cfasync="false" src="https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154"></script>
     </div>
 
     <div id="game-shell">
@@ -436,7 +445,7 @@
             </div>
             <div class="hud-actions-row">
                 <button class="mini-ctrl-btn" id="cam-btn">📷 CAM: CHASE</button>
-                <button class="mini-ctrl-btn" id="steer-mode-btn">👆 STEER: TOUCH+DRAG</button>
+                <button class="mini-ctrl-btn" id="steer-mode-btn">🎮 STEER: BUTTONS</button>
             </div>
             <div class="event-banner">
                 <div style="width:100%;">
@@ -481,7 +490,7 @@
         <!-- Event Hub & Game Over Overlay -->
         <div id="screen-overlay">
             <div class="game-logo" id="screen-title">3D HIGHWAY FURY</div>
-            <div class="subtitle" id="screen-sub">Touch & Drag Left/Right, Helicopter Drops & Multi-Cam 3D</div>
+            <div class="subtitle" id="screen-sub">Button Steering, Helicopter Drops & Multi-Cam 3D</div>
 
             <div class="events-grid" id="events-grid">
                 <div class="event-card selected" data-event="coins">
@@ -514,7 +523,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                👆 Tap/Hold & Slide Finger Left/Right, or use L/R Buttons
+                🎮 Use ◀ / ▶ Buttons (or Arrow / A-D Keys) • 🚁 Heli Drops
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -631,12 +640,12 @@
             showToast(`CAMERA: ${CAM_MODES[camIndex]} VIEW`);
         });
 
-        let dragSensitivityMultiplier = 1.0;
+        let steerSpeedMultiplier = 1.0;
         steerModeBtn.addEventListener('click', () => {
-            dragSensitivityMultiplier = dragSensitivityMultiplier === 1.0 ? 1.45 : 1.0;
-            steerModeBtn.textContent = dragSensitivityMultiplier > 1.0 ? '👆 STEER: FAST DRAG' : '👆 STEER: TOUCH+DRAG';
+            steerSpeedMultiplier = steerSpeedMultiplier === 1.0 ? 1.35 : 1.0;
+            steerModeBtn.textContent = steerSpeedMultiplier > 1.0 ? '🎮 STEER: FAST BTN' : '🎮 STEER: BUTTONS';
             beep(580, 'triangle', 0.08, 0.07);
-            showToast(dragSensitivityMultiplier > 1.0 ? 'FAST DRAG STEERING' : 'NORMAL TOUCH+DRAG STEERING');
+            showToast(steerSpeedMultiplier > 1.0 ? 'FAST BUTTON STEERING' : 'STANDARD BUTTON STEERING');
         });
 
         const EVENTS = {
@@ -718,46 +727,6 @@
         let heli = null;
 
         const keys = { left: false, right: false };
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartLane = 0;
-
-        function startDragAt(clientX) {
-            if (!running) return;
-            isDragging = true;
-            dragStartX = clientX;
-            dragStartLane = targetLaneX;
-        }
-
-        function moveDragTo(clientX) {
-            if (!running || !isDragging) return;
-            const dx = clientX - dragStartX;
-            const sensitivity = (2.6 * dragSensitivityMultiplier) / Math.max(1, canvas.width);
-            targetLaneX = Math.max(-0.78, Math.min(0.78, dragStartLane + dx * sensitivity));
-        }
-
-        function stopDrag() {
-            isDragging = false;
-        }
-
-        canvas.addEventListener('touchstart', (e) => {
-            if (e.touches.length > 0) startDragAt(e.touches[0].clientX);
-        }, { passive: true });
-
-        canvas.addEventListener('touchmove', (e) => {
-            if (e.touches.length > 0) moveDragTo(e.touches[0].clientX);
-        }, { passive: true });
-
-        canvas.addEventListener('touchend', stopDrag);
-        canvas.addEventListener('touchcancel', stopDrag);
-
-        canvas.addEventListener('mousedown', (e) => {
-            startDragAt(e.clientX);
-        });
-        window.addEventListener('mousemove', (e) => {
-            moveDragTo(e.clientX);
-        });
-        window.addEventListener('mouseup', stopDrag);
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
@@ -779,6 +748,7 @@
         function bindSteer(el, dir) {
             el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[dir] = true; }, { passive: false });
             el.addEventListener('touchend', (e) => { e.preventDefault(); keys[dir] = false; }, { passive: false });
+            el.addEventListener('touchcancel', (e) => { e.preventDefault(); keys[dir] = false; }, { passive: false });
             el.addEventListener('mousedown', () => keys[dir] = true);
             el.addEventListener('mouseup', () => keys[dir] = false);
             el.addEventListener('mouseleave', () => keys[dir] = false);
@@ -1285,7 +1255,6 @@
 
         function endGame() {
             running = false;
-            isDragging = false;
             isBraking = false;
             brakeBtn.classList.remove('pressed');
             cancelAnimationFrame(rafId);
@@ -1339,10 +1308,9 @@
             roadScroll = (roadScroll + currentSpeed * 14) % 14;
 
             const prevLane = playerLaneX;
-            if (!isDragging) {
-                if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - 0.034);
-                if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + 0.034);
-            }
+            const step = 0.036 * steerSpeedMultiplier;
+            if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - step);
+            if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + step);
             playerLaneX += (targetLaneX - playerLaneX) * 0.25;
             carTilt = (playerLaneX - prevLane) * 18;
 
@@ -1478,7 +1446,6 @@
             playerLaneX = 0;
             targetLaneX = 0;
             carTilt = 0;
-            isDragging = false;
             isBraking = false;
             hornTimer = 0;
             nitroCharge = 40;
@@ -1507,7 +1474,7 @@
 
         changeEventBtn.addEventListener('click', () => {
             screenTitle.textContent = '3D HIGHWAY FURY';
-            screenSub.textContent = 'Touch & Drag Left/Right, Helicopter Drops & Multi-Cam 3D';
+            screenSub.textContent = 'Button Steering, Helicopter Drops & Multi-Cam 3D';
             summaryBox.style.display = 'none';
             changeEventBtn.style.display = 'none';
             eventsGrid.style.display = 'grid';
