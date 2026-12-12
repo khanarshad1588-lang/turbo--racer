@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Turbo Highway Racer - Free Online Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #111;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* اشتہارات کے لیے مخصوص جگہ (Ad Banner Slot) */
+        .ad-slot {
+            width: 100%;
+            max-width: 420px;
+            height: 50px;
+            background: #1e1e1e;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #777;
+            z-index: 10;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            flex-grow: 1;
+            background: #2c3e50;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        /* اسکور بورڈ */
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px #000;
+            pointer-events: none;
+            z-index: 5;
+        }
+        .badge {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        /* اسٹارٹ اور گیم اوور اسکرین */
+        #overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 20;
+        }
+        h1 {
+            font-size: 32px;
+            color: #f1c40f;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 3px 10px rgba(241, 196, 15, 0.4);
+        }
+        p {
+            font-size: 15px;
+            color: #ccc;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+        .stats-box {
+            background: #1f2937;
+            padding: 15px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #374151;
+        }
+        .stats-box div {
+            margin: 5px 0;
+            font-size: 18px;
+        }
+        button {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        /* موبائل کنٹرول بٹن */
+        #controls {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 15;
+            pointer-events: none;
+        }
+        .ctrl-btn {
+            width: 75px;
+            height: 75px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            pointer-events: auto;
+            backdrop-filter: blur(4px);
+        }
+        .ctrl-btn:active {
+            background: rgba(255, 255, 255, 0.35);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- اوپر والا ایڈ بینر (یہاں بعد میں Adsterra یا AdSense کا کوڈ لگے گا) -->
+    <div class="ad-slot" id="top-ad">
+        ADVERTISEMENT SPACE (TOP BANNER)
+    </div>
+
+    <div id="game-container">
+        <div id="hud">
+            <div class="badge">Score: <span id="score">0</span></div>
+            <div class="badge" style="color:#f1c40f;">Best: <span id="high-score">0</span></div>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="controls">
+            <div class="ctrl-btn" id="left-btn">◀</div>
+            <div class="ctrl-btn" id="right-btn">▶</div>
+        </div>
+
+        <div id="overlay">
+            <h1 id="title-text">Turbo Racer</h1>
+            <p id="desc-text">ٹریفک سے بچیں، سکے جمع کریں اور زیادہ سے زیادہ اسکور بنائیں!</p>
+            <div class="stats-box" id="final-stats" style="display: none;">
+                <div>آپ کا اسکور: <strong id="final-score" style="color:#2ecc71;">0</strong></div>
+                <div>بہترین اسکور: <strong id="final-best" style="color:#f1c40f;">0</strong></div>
+            </div>
+            <button id="start-btn">گیم شروع کریں</button>
+        </div>
+    </div>
+
+    <!-- نیچے والا ایڈ بینر -->
+    <div class="ad-slot" id="bottom-ad" style="border-top: 1px solid #333; border-bottom: none;">
+        ADVERTISEMENT SPACE (BOTTOM BANNER)
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const startBtn = document.getElementById('start-btn');
+        const scoreEl = document.getElementById('score');
+        const highScoreEl = document.getElementById('high-score');
+        const finalStats = document.getElementById('final-stats');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalBestEl = document.getElementById('final-best');
+        const titleText = document.getElementById('title-text');
+        const descText = document.getElementById('desc-text');
+
+        // کینوس کا سائز سیٹ کرنا
+        function resizeCanvas() {
+            const container = document.getElementById('game-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // ساؤنڈ ایفیکٹس (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type, duration) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        // گیم ویری ایبلز
+        let gameRunning = false;
+        let score = 0;
+        let highScore = localStorage.getItem('turboRacerHighScore') || 0;
+        highScoreEl.innerText = highScore;
+
+        let speed = 5;
+        let roadOffset = 0;
+        let enemies = [];
+        let coins = [];
+        let animationId;
+
+        // پلیئر کی گاڑی
+        const player = {
+            width: 44,
+            height: 76,
+            x: 0,
+            y: 0,
+            speedX: 6,
+            color: '#e74c3c'
+        };
+
+        // کنٹرول اسٹیٹس
+        let keys = { left: false, right: false };
+
+        // کی بورڈ کنٹرولز
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+        });
+
+        // موبائل ٹچ بٹن کنٹرولز
+        const leftBtn = document.getElementById('left-btn');
+        const rightBtn = document.getElementById('right-btn');
+
+        leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; });
+        leftBtn.addEventListener('touchend', (e) => { e.preventDefault(); keys.left = false; });
+        leftBtn.addEventListener('mousedown', () => keys.left = true);
+        leftBtn.addEventListener('mouseup', () => keys.left = false);
+
+        rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; });
+        rightBtn.addEventListener('touchend', (e) => { e.preventDefault(); keys.right = false; });
+        rightBtn.addEventListener('mousedown', () => keys.right = true);
+        rightBtn.addEventListener('mouseup', () => keys.right = false);
+
+        // گاڑی ڈرا کرنے کا فنکشن
+        function drawCar(x, y, w, h, color, isPlayer = false) {
+            ctx.save();
+            // گاڑی کا سایہ
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.fillRect(x + 4, y + 6, w, h);
+
+            // باڈی
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 8);
+            ctx.fill();
+
+            // چھت اور شیشے
+            ctx.fillStyle = '#1a252f';
+            ctx.beginPath();
+            ctx.roundRect(x + 6, y + 16, w - 12, h - 32, 4);
+            ctx.fill();
+
+            // ہیڈ لائٹس
+            ctx.fillStyle = isPlayer ? '#f1c40f' : '#ffffff';
+            ctx.fillRect(x + 6, isPlayer ? y + 2 : y + h - 5, 8, 4);
+            ctx.fillRect(x + w - 14, isPlayer ? y + 2 : y + h - 5, 8, 4);
+
+            // ٹائر
+            ctx.fillStyle = '#000';
+            ctx.fillRect(x - 3, y + 10, 3, 14);
+            ctx.fillRect(x + w, y + 10, 3, 14);
+            ctx.fillRect(x - 3, y + h - 24, 3, 14);
+            ctx.fillRect(x + w, y + h - 24, 3, 14);
+            ctx.restore();
+        }
+
+        // سڑک ڈرا کرنا
+        function drawRoad() {
+            const roadMargin = 25;
+            // گھاس/سائیڈ ایریا
+            ctx.fillStyle = '#27ae60';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // سڑک کی پٹی (بارڈر)
+            ctx.fillStyle = '#ecf0f1';
+            ctx.fillRect(roadMargin - 5, 0, canvas.width - (roadMargin * 2) + 10, canvas.height);
+
+            // اسفالٹ سڑک
+            ctx.fillStyle = '#34495e';
+            ctx.fillRect(roadMargin, 0, canvas.width - (roadMargin * 2), canvas.height);
+
+            // سڑک کی درمیانی لائنیں
+            ctx.strokeStyle = '#f1c40f';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([30, 30]);
+            ctx.lineDashOffset = -roadOffset;
+
+            const laneWidth = (canvas.width - (roadMargin * 2)) / 3;
+            for (let i = 1; i <= 2; i++) {
+                ctx.beginPath();
+                ctx.moveTo(roadMargin + laneWidth * i, 0);
+                ctx.lineTo(roadMargin + laneWidth * i, canvas.height);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+        }
+
+        // دشمن گاڑیاں اور سکے پیدا کرنا
+        const enemyColors = ['#3498db', '#9b59b6', '#e67e22', '#1abc9c', '#95a5a6'];
+        function spawnObjects() {
+            const roadMargin = 30;
+            const playableWidth = canvas.width - (roadMargin * 2) - 44;
+
+            if (Math.random() < 0.025) {
+                const x = roadMargin + Math.random() * playableWidth;
+                // چیک کریں کہ گاڑیاں آپس میں نہ چپکیں
+                const tooClose = enemies.some(e => Math.abs(e.y - (-90)) < 140);
+                if (!tooClose) {
+                    enemies.push({
+                        x: x,
+                        y: -90,
+                        width: 44,
+                        height: 76,
+                        speed: speed * (0.6 + Math.random() * 0.3),
+                        color: enemyColors[Math.floor(Math.random() * enemyColors.length)]
+                    });
+                }
+            }
+
+            if (Math.random() < 0.02) {
+                const x = roadMargin + 15 + Math.random() * (playableWidth - 20);
+                coins.push({
+                    x: x,
+                    y: -30,
+                    radius: 12
+                });
+            }
+        }
+
+        // ٹکر چیک کرنا
+        function checkCollision(r1, r2) {
+            return (
+                r1.x < r2.x + r2.width - 6 &&
+                r1.x + r1.width - 6 > r2.x &&
+                r1.y < r2.y + r2.height - 6 &&
+                r1.y + r1.height - 6 > r2.y
+            );
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            playSound(120, 'sawtooth', 0.4);
+
+            if (score > highScore) {
+                highScore = score;
+                localStorage.setItem('turboRacerHighScore', highScore);
+                highScoreEl.innerText = highScore;
+            }
+
+            titleText.innerText = "Game Over!";
+            descText.innerText = "آپ کی گاڑی ٹکرا گئی۔ دوبارہ کوشش کریں!";
+            finalScoreEl.innerText = score;
+            finalBestEl.innerText = highScore;
+            finalStats.style.display = 'block';
+            startBtn.innerText = "دوبارہ کھیلیں";
+            overlay.style.display = 'flex';
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // سڑک کی حرکت
+            roadOffset += speed;
+            drawRoad();
+
+            // پلیئر کی حرکت
+            const roadMargin = 28;
+            if (keys.left && player.x > roadMargin) {
+                player.x -= player.speedX;
+            }
+            if (keys.right && player.x < canvas.width - roadMargin - player.width) {
+                player.x += player.speedX;
+            }
+
+            drawCar(player.x, player.y, player.width, player.height, player.color, true);
+
+            spawnObjects();
+
+            // سکے اپ ڈیٹ اور ڈرا کریں
+            for (let i = coins.length - 1; i >= 0; i--) {
+                let c = coins[i];
+                c.y += speed;
+
+                // سکہ ڈرا کریں
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#f1c40f';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#d35400';
+                ctx.stroke();
+                ctx.fillStyle = '#d35400';
+                ctx.font = 'bold 12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('$', c.x, c.y + 4);
+
+                // سکہ پکڑنا
+                if (
+                    player.x < c.x + c.radius &&
+                    player.x + player.width > c.x - c.radius &&
+                    player.y < c.y + c.radius &&
+                    player.y + player.height > c.y - c.radius
+                ) {
+                    score += 50;
+                    playSound(880, 'sine', 0.1);
+                    coins.splice(i, 1);
+                    continue;
+                }
+
+                if (c.y > canvas.height + 30) {
+                    coins.splice(i, 1);
+                }
+            }
+
+            // دشمن گاڑیاں اپ ڈیٹ کریں
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let e = enemies[i];
+                e.y += e.speed;
+                drawCar(e.x, e.y, e.width, e.height, e.color);
+
+                if (checkCollision(player, e)) {
+                    gameOver();
+                    return;
+                }
+
+                if (e.y > canvas.height + 90) {
+                    enemies.splice(i, 1);
+                    score += 10;
+                    // ہر 200 پوائنٹس پر رفتار بڑھائیں
+                    if (score % 200 === 0) {
+                        speed += 0.5;
+                    }
+                }
+            }
+
+            scoreEl.innerText = score;
+            animationId = requestAnimationFrame(update);
+        }
+
+        function startGame() {
+            resizeCanvas();
+            score = 0;
+            speed = 5.5;
+            enemies = [];
+            coins = [];
+            player.x = canvas.width / 2 - player.width / 2;
+            player.y = canvas.height - player.height - 105;
+            scoreEl.innerText = '0';
+            overlay.style.display = 'none';
+            gameRunning = true;
+            playSound(440, 'triangle', 0.15);
+            update();
+        }
+
+        startBtn.addEventListener('click', startGame);
+    </script>
+</body>
+</html>
