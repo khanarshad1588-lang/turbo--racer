@@ -414,16 +414,16 @@
 <body>
 
     <div class="ad-slot" id="top-ad">
-        <script>
-          atOptions = {
-            'key' : '75b28a4d6fbd884e0c36ca37335df154',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
+        <script type="text/javascript">
+            atOptions = {
+                'key' : '75b28a4d6fbd884e0c36ca37335df154',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+            };
         </script>
-        <script data-cfasync="false" src="https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154"></script>
+        <script type="text/javascript" data-cfasync="false" src="https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154"></script>
     </div>
 
     <div id="game-shell">
@@ -436,7 +436,7 @@
             </div>
             <div class="hud-actions-row">
                 <button class="mini-ctrl-btn" id="cam-btn">📷 CAM: CHASE</button>
-                <button class="mini-ctrl-btn" id="steer-mode-btn">👆 STEER: HOVER/SLIDE</button>
+                <button class="mini-ctrl-btn" id="steer-mode-btn">📱 STEER: PHONE TILT</button>
             </div>
             <div class="event-banner">
                 <div style="width:100%;">
@@ -481,7 +481,7 @@
         <!-- Event Hub & Game Over Overlay -->
         <div id="screen-overlay">
             <div class="game-logo" id="screen-title">3D HIGHWAY FURY</div>
-            <div class="subtitle" id="screen-sub">Helicopter Drops, Event Badges & Multi-Cam 3D</div>
+            <div class="subtitle" id="screen-sub">Tilt Phone Left/Right, Helicopter Drops & Multi-Cam 3D</div>
 
             <div class="events-grid" id="events-grid">
                 <div class="event-card selected" data-event="coins">
@@ -514,7 +514,7 @@
             </div>
 
             <div class="control-hint" id="control-hint">
-                👆 Hover/Slide without pressing, use L/R buttons, or Tilt • 🚁 Heli Drops
+                📱 Tilt Phone Left/Right without touching, Slide, or L/R Buttons
             </div>
 
             <div class="summary-box" id="summary-box" style="display:none;">
@@ -529,7 +529,7 @@
         </div>
     </div>
 
-    <div class="ad-slot bottom" id="bottom-ad">ADVERTISEMENT SPACE (BOTTOM BANNER)</div>
+    <div class="ad-slot bottom" id="bottom-ad">3D TURBO HIGHWAY FURY</div>
 
     <script>
         const canvas = document.getElementById('roadCanvas');
@@ -631,37 +631,45 @@
             showToast(`CAMERA: ${CAM_MODES[camIndex]} VIEW`);
         });
 
-        const STEER_MODES = ['HOVER_SLIDE', 'SLIDE_BTN', 'TILT_SLIDE'];
+        // Default to PHONE TILT (tilt phone left/right without touching screen or buttons)
+        const STEER_MODES = ['TILT_SLIDE', 'HOVER_SLIDE', 'SLIDE_BTN'];
         let steerModeIdx = 0;
         let tiltGamma = 0;
+        let hasTiltData = false;
 
-        window.addEventListener('deviceorientation', (e) => {
-            if (typeof e.gamma === 'number') {
+        function handleOrientation(e) {
+            if (typeof e.gamma === 'number' && !Number.isNaN(e.gamma)) {
+                hasTiltData = true;
                 tiltGamma = Math.max(-25, Math.min(25, e.gamma));
             }
-        });
+        }
+        window.addEventListener('deviceorientation', handleOrientation, true);
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+
+        async function enableTiltPermission() {
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try {
+                    await DeviceOrientationEvent.requestPermission();
+                } catch (err) {}
+            }
+        }
 
         steerModeBtn.addEventListener('click', async () => {
             const nextIdx = (steerModeIdx + 1) % STEER_MODES.length;
             if (STEER_MODES[nextIdx] === 'TILT_SLIDE') {
-                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                    try {
-                        const res = await DeviceOrientationEvent.requestPermission();
-                        if (res !== 'granted') return;
-                    } catch (err) {}
-                }
+                await enableTiltPermission();
             }
             steerModeIdx = nextIdx;
             const mode = STEER_MODES[steerModeIdx];
-            if (mode === 'HOVER_SLIDE') {
+            if (mode === 'TILT_SLIDE') {
+                steerModeBtn.textContent = '📱 STEER: PHONE TILT';
+                showToast('TILT PHONE LEFT/RIGHT TO STEER');
+            } else if (mode === 'HOVER_SLIDE') {
                 steerModeBtn.textContent = '👆 STEER: HOVER/SLIDE';
-                showToast('MOVE FINGER/CURSOR LEFT-RIGHT WITHOUT PRESSING');
-            } else if (mode === 'SLIDE_BTN') {
-                steerModeBtn.textContent = '🎮 STEER: SLIDE+BTN';
-                showToast('SLIDE + BUTTON STEERING ACTIVE');
+                showToast('SLIDE OR HOVER LEFT/RIGHT');
             } else {
-                steerModeBtn.textContent = '📱 STEER: TILT+SLIDE';
-                showToast('TILT + SLIDE STEERING ACTIVE');
+                steerModeBtn.textContent = '🎮 STEER: BUTTONS';
+                showToast('USE L/R BUTTONS OR DRAG');
             }
             beep(580, 'triangle', 0.08, 0.07);
         });
@@ -748,7 +756,6 @@
         let isDragging = false;
         let dragStartX = 0;
         let dragStartLane = 0;
-        let lastHoverX = null;
 
         function applyHoverSteering(clientX) {
             if (!running || STEER_MODES[steerModeIdx] !== 'HOVER_SLIDE') return;
@@ -756,16 +763,12 @@
             const relX = clientX - rect.left;
             const norm = Math.max(-1, Math.min(1, (relX / Math.max(1, rect.width)) * 2 - 1));
             targetLaneX = Math.max(-0.78, Math.min(0.78, norm * 0.78));
-            lastHoverX = clientX;
         }
 
         canvas.addEventListener('pointermove', (e) => {
             if (STEER_MODES[steerModeIdx] === 'HOVER_SLIDE') {
                 applyHoverSteering(e.clientX);
             }
-        });
-        canvas.addEventListener('pointerleave', () => {
-            lastHoverX = null;
         });
 
         canvas.addEventListener('touchstart', (e) => {
@@ -775,7 +778,6 @@
                 applyHoverSteering(tx);
                 return;
             }
-            lastHoverX = tx;
             isDragging = true;
             dragStartX = tx;
             dragStartLane = targetLaneX;
@@ -796,7 +798,6 @@
 
         canvas.addEventListener('touchend', () => {
             isDragging = false;
-            lastHoverX = null;
         });
 
         canvas.addEventListener('mousedown', (e) => {
@@ -1405,8 +1406,8 @@
             if (!isDragging) {
                 if (keys.left) targetLaneX = Math.max(-0.78, targetLaneX - 0.034);
                 if (keys.right) targetLaneX = Math.min(0.78, targetLaneX + 0.034);
-                if (mode === 'TILT_SLIDE' && !keys.left && !keys.right) {
-                    targetLaneX = Math.max(-0.78, Math.min(0.78, (tiltGamma / 22) * 0.78));
+                if (mode === 'TILT_SLIDE' && !keys.left && !keys.right && hasTiltData) {
+                    targetLaneX = Math.max(-0.78, Math.min(0.78, (tiltGamma / 18) * 0.78));
                 }
             }
             playerLaneX += (targetLaneX - playerLaneX) * 0.25;
@@ -1533,7 +1534,8 @@
             rafId = requestAnimationFrame(update);
         }
 
-        function startRace() {
+        async function startRace() {
+            await enableTiltPermission();
             resize();
             score = 0;
             coinsCount = 0;
@@ -1544,7 +1546,6 @@
             playerLaneX = 0;
             targetLaneX = 0;
             carTilt = 0;
-            lastHoverX = null;
             isBraking = false;
             hornTimer = 0;
             nitroCharge = 40;
@@ -1573,7 +1574,7 @@
 
         changeEventBtn.addEventListener('click', () => {
             screenTitle.textContent = '3D HIGHWAY FURY';
-            screenSub.textContent = 'Helicopter Drops, Event Badges & Multi-Cam 3D';
+            screenSub.textContent = 'Tilt Phone Left/Right, Helicopter Drops & Multi-Cam 3D';
             summaryBox.style.display = 'none';
             changeEventBtn.style.display = 'none';
             eventsGrid.style.display = 'grid';
