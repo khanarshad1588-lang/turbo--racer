@@ -89,8 +89,7 @@
             flex-wrap: wrap;
         }
         .stat-chip {
-            background: rgba(15, 23, 42, 0.82);
-            backdrop-filter: blur(6px);
+            background: rgba(15, 23, 42, 0.85);
             border: 1px solid rgba(255,255,255,0.15);
             padding: 4px 9px;
             border-radius: 999px;
@@ -99,7 +98,6 @@
             display: flex;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.45);
         }
         .hud-actions-row {
             display: flex;
@@ -109,7 +107,7 @@
         }
         .mini-ctrl-btn {
             pointer-events: auto;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             border: 1px solid rgba(56, 189, 248, 0.45);
             color: #e0f2fe;
             padding: 4px 10px;
@@ -118,14 +116,13 @@
             font-weight: 800;
             letter-spacing: 0.4px;
             cursor: pointer;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
         }
         .mini-ctrl-btn:active {
             transform: scale(0.95);
             background: rgba(56, 189, 248, 0.3);
         }
         .event-banner {
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             border: 1px solid rgba(56, 189, 248, 0.35);
             border-radius: 11px;
             padding: 5px 10px;
@@ -164,10 +161,9 @@
             letter-spacing: 0.4px;
             z-index: 15;
             opacity: 0;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.2s ease;
             pointer-events: none;
             white-space: nowrap;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.5);
         }
         #toast.show { opacity: 1; }
 
@@ -198,15 +194,13 @@
             width: 56px;
             height: 56px;
             border-radius: 50%;
-            background: rgba(15, 23, 42, 0.72);
+            background: rgba(15, 23, 42, 0.78);
             border: 1.5px solid rgba(255,255,255,0.28);
             color: #fff;
             font-size: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            backdrop-filter: blur(4px);
-            box-shadow: 0 5px 14px rgba(0,0,0,0.5);
         }
         .round-btn:active {
             background: rgba(56, 189, 248, 0.5);
@@ -216,21 +210,20 @@
             padding: 8px 12px;
             border-radius: 12px;
             border: 1.5px solid rgba(255,255,255,0.22);
-            background: rgba(15, 23, 42, 0.82);
+            background: rgba(15, 23, 42, 0.85);
             color: #f8fafc;
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.4px;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.45);
         }
         .pedal-btn.brake:active, .pedal-btn.brake.pressed {
-            background: rgba(239, 68, 68, 0.8);
+            background: rgba(239, 68, 68, 0.85);
             border-color: #fca5a5;
             transform: scale(0.94);
         }
         .pedal-btn.horn:active, .pedal-btn.horn.pressed {
-            background: rgba(250, 204, 21, 0.85);
+            background: rgba(250, 204, 21, 0.88);
             color: #0f172a;
             transform: scale(0.94);
         }
@@ -246,12 +239,11 @@
         .tank {
             width: 34px;
             height: 70px;
-            background: rgba(15, 23, 42, 0.85);
+            background: rgba(15, 23, 42, 0.88);
             border: 2px solid rgba(255,255,255,0.45);
             border-radius: 11px;
             position: relative;
             overflow: hidden;
-            box-shadow: inset 0 0 10px #000, 0 4px 12px rgba(0,0,0,0.6);
         }
         .tank-valve {
             position: absolute;
@@ -298,23 +290,17 @@
             background: linear-gradient(135deg, #f97316, #ef4444);
             color: #fff;
             cursor: pointer;
-            animation: glowPulse 0.85s infinite alternate;
         }
         #nitro-btn.active {
             background: linear-gradient(135deg, #0ea5e9, #2563eb);
             color: #fff;
-        }
-        @keyframes glowPulse {
-            from { transform: scale(1); box-shadow: 0 0 10px rgba(249,115,22,0.6); }
-            to { transform: scale(1.06); box-shadow: 0 0 18px rgba(239,68,68,0.95); }
         }
 
         /* Lobby / Event Selection & Game Over Screens */
         #screen-overlay {
             position: absolute;
             inset: 0;
-            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.94), rgba(5, 8, 15, 0.98));
-            backdrop-filter: blur(8px);
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.96), rgba(5, 8, 15, 0.99));
             z-index: 25;
             display: flex;
             flex-direction: column;
@@ -346,18 +332,16 @@
             margin-bottom: 14px;
         }
         .event-card {
-            background: rgba(30, 41, 59, 0.75);
+            background: rgba(30, 41, 59, 0.82);
             border: 1.5px solid rgba(255,255,255,0.12);
             border-radius: 14px;
             padding: 10px;
             text-align: left;
             cursor: pointer;
-            transition: all 0.18s ease;
         }
         .event-card.selected {
             border-color: #facc15;
-            background: rgba(250, 204, 21, 0.12);
-            box-shadow: 0 0 16px rgba(250, 204, 21, 0.25);
+            background: rgba(250, 204, 21, 0.14);
         }
         .badge-tag {
             display: inline-block;
@@ -404,7 +388,6 @@
             font-weight: 800;
             letter-spacing: 0.6px;
             cursor: pointer;
-            box-shadow: 0 8px 22px rgba(239, 68, 68, 0.45);
         }
         .primary-btn:active { transform: scale(0.96); }
         .secondary-btn {
@@ -422,18 +405,7 @@
 </head>
 <body>
 
-    <div class="ad-slot" id="top-ad">
-        <script>
-          atOptions = {
-            'key' : '75b28a4d6fbd884e0c36ca37335df154',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154"></script>
-    </div>
+    <div class="ad-slot" id="top-ad"></div>
 
     <div id="game-shell">
         <div id="hud">
@@ -541,8 +513,29 @@
     <div class="ad-slot bottom" id="bottom-ad">3D TURBO HIGHWAY FURY</div>
 
     <script>
+        // Load top banner ad safely
+        (function loadTopAd() {
+            const slot = document.getElementById('top-ad');
+            if (!slot) return;
+            window.atOptions = {
+                key: '75b28a4d6fbd884e0c36ca37335df154',
+                format: 'iframe',
+                height: 50,
+                width: 320,
+                params: {}
+            };
+            const s = document.createElement('script');
+            s.type = 'text/javascript';
+            s.async = true;
+            s.src = 'https://bauval.org/22/75b28a4d6fbd884e0c36ca37335df154';
+            s.onerror = function () {
+                slot.textContent = '3D TURBO HIGHWAY FURY';
+            };
+            slot.appendChild(s);
+        })();
+
         const canvas = document.getElementById('roadCanvas');
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { alpha: false });
 
         const scoreVal = document.getElementById('score-val');
         const coinVal = document.getElementById('coin-val');
@@ -576,10 +569,17 @@
         const endOvertakes = document.getElementById('end-overtakes');
         const endBest = document.getElementById('end-best');
 
+        let viewW = 360;
+        let viewH = 600;
+
         function resize() {
             const shell = document.getElementById('game-shell');
-            canvas.width = shell.clientWidth;
-            canvas.height = shell.clientHeight;
+            viewW = Math.max(240, shell.clientWidth);
+            viewH = Math.max(320, shell.clientHeight);
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+            canvas.width = Math.floor(viewW * dpr);
+            canvas.height = Math.floor(viewH * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
         window.addEventListener('resize', resize);
         resize();
@@ -625,10 +625,12 @@
             } catch (e) {}
         }
 
+        let toastTimer = null;
         function showToast(text) {
             toast.textContent = text;
             toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 1800);
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
         }
 
         const CAM_MODES = ['CHASE', 'HOOD', 'HIGH'];
@@ -684,12 +686,12 @@
                 spanScale = 0.85;
             }
 
-            const horizonY = canvas.height * horizonRatio;
-            const bottomY = canvas.height * bottomRatio;
+            const horizonY = viewH * horizonRatio;
+            const bottomY = viewH * bottomRatio;
             const p = Math.pow(Math.max(0, z), 1.35);
             const y = horizonY + (bottomY - horizonY) * p;
-            const roadHalfW = (canvas.width * 0.08) + (canvas.width * 0.41) * p;
-            const centerX = canvas.width * 0.5;
+            const roadHalfW = (viewW * 0.08) + (viewW * 0.41) * p;
+            const centerX = viewW * 0.5;
             const x = centerX + laneX * roadHalfW;
             const scale = baseScale + spanScale * p;
             return { x, y, scale, horizonY };
@@ -697,6 +699,7 @@
 
         let running = false;
         let rafId = null;
+        let lastFrameTime = 0;
         let score = 0;
         let coinsCount = 0;
         let overtakesCount = 0;
@@ -747,7 +750,6 @@
             screenTap.right = false;
         }
 
-        // Tap left or right side of screen (no swipe/drag movement)
         canvas.addEventListener('touchstart', (e) => {
             if (e.touches.length > 0) setScreenSideFromX(e.touches[0].clientX);
         }, { passive: true });
@@ -762,7 +764,7 @@
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') isBraking = true;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrake(true);
             if (e.key === 'h' || e.key === 'H') triggerHorn();
             if (e.key === 'c' || e.key === 'C') camBtn.click();
             if (e.key === ' ' || e.key === 'Shift') {
@@ -773,7 +775,7 @@
         window.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') isBraking = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setBrake(false);
         });
 
         function bindSteer(el, dir) {
@@ -830,8 +832,7 @@
         function activateNitro() {
             if (!running || nitroActive || nitroCharge < 35) return;
             nitroActive = true;
-            isBraking = false;
-            brakeBtn.classList.remove('pressed');
+            setBrake(false);
             nitroTimer = 150;
             nitroCharge = Math.max(0, nitroCharge - 35);
             nitroUses += 1;
@@ -872,34 +873,25 @@
             skyGrad.addColorStop(0.65, '#1e3a8a');
             skyGrad.addColorStop(1, '#f97316');
             ctx.fillStyle = skyGrad;
-            ctx.fillRect(0, 0, canvas.width, horizonY);
-
-            const sunGrad = ctx.createRadialGradient(canvas.width * 0.5, horizonY, 5, canvas.width * 0.5, horizonY, 90);
-            sunGrad.addColorStop(0, 'rgba(254, 240, 138, 0.9)');
-            sunGrad.addColorStop(0.5, 'rgba(251, 146, 60, 0.35)');
-            sunGrad.addColorStop(1, 'rgba(251, 146, 60, 0)');
-            ctx.fillStyle = sunGrad;
-            ctx.beginPath();
-            ctx.arc(canvas.width * 0.5, horizonY, 90, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillRect(0, 0, viewW, horizonY);
 
             ctx.fillStyle = '#0f172a';
             ctx.beginPath();
             ctx.moveTo(0, horizonY);
-            ctx.lineTo(canvas.width * 0.18, horizonY - 24);
-            ctx.lineTo(canvas.width * 0.36, horizonY - 9);
-            ctx.lineTo(canvas.width * 0.55, horizonY - 30);
-            ctx.lineTo(canvas.width * 0.78, horizonY - 12);
-            ctx.lineTo(canvas.width, horizonY - 22);
-            ctx.lineTo(canvas.width, horizonY);
+            ctx.lineTo(viewW * 0.18, horizonY - 22);
+            ctx.lineTo(viewW * 0.36, horizonY - 9);
+            ctx.lineTo(viewW * 0.55, horizonY - 28);
+            ctx.lineTo(viewW * 0.78, horizonY - 12);
+            ctx.lineTo(viewW, horizonY - 20);
+            ctx.lineTo(viewW, horizonY);
             ctx.closePath();
             ctx.fill();
 
-            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, canvas.height);
+            const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
             groundGrad.addColorStop(0, '#064e3b');
             groundGrad.addColorStop(1, '#022c22');
             ctx.fillStyle = groundGrad;
-            ctx.fillRect(0, horizonY, canvas.width, canvas.height - horizonY);
+            ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
 
             const topLeft = project(-1, 0);
             const topRight = project(1, 0);
@@ -915,7 +907,7 @@
             ctx.closePath();
             ctx.fill();
 
-            const roadGrad = ctx.createLinearGradient(0, horizonY, 0, canvas.height);
+            const roadGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
             roadGrad.addColorStop(0, '#1e293b');
             roadGrad.addColorStop(1, '#0f172a');
             ctx.fillStyle = roadGrad;
@@ -927,17 +919,17 @@
             ctx.closePath();
             ctx.fill();
 
-            const segments = 14;
+            const segments = 12;
             for (let i = 0; i < segments; i++) {
                 const z1 = ((i + roadScroll) % segments) / segments;
-                const z2 = Math.min(1, z1 + 0.035);
+                const z2 = Math.min(1, z1 + 0.038);
                 if (z2 <= z1) continue;
 
                 [-0.33, 0.33].forEach(lx => {
                     const p1 = project(lx, z1);
                     const p2 = project(lx, z2);
-                    ctx.strokeStyle = `rgba(250, 204, 21, ${0.25 + z1 * 0.75})`;
-                    ctx.lineWidth = Math.max(1.5, 5 * p1.scale);
+                    ctx.strokeStyle = `rgba(250, 204, 21, ${0.28 + z1 * 0.72})`;
+                    ctx.lineWidth = Math.max(1.5, 4.5 * p1.scale);
                     ctx.beginPath();
                     ctx.moveTo(p1.x, p1.y);
                     ctx.lineTo(p2.x, p2.y);
@@ -947,32 +939,14 @@
                 if (i % 2 === 0) {
                     [-1.22, 1.22].forEach(side => {
                         const poleBase = project(side, z1);
-                        const poleH = 46 * poleBase.scale;
+                        const poleH = 44 * poleBase.scale;
                         ctx.strokeStyle = '#64748b';
-                        ctx.lineWidth = Math.max(1.5, 3 * poleBase.scale);
+                        ctx.lineWidth = Math.max(1.5, 2.5 * poleBase.scale);
                         ctx.beginPath();
                         ctx.moveTo(poleBase.x, poleBase.y);
                         ctx.lineTo(poleBase.x, poleBase.y - poleH);
                         ctx.stroke();
-
-                        ctx.fillStyle = '#fef08a';
-                        ctx.beginPath();
-                        ctx.arc(poleBase.x, poleBase.y - poleH, Math.max(1.5, 3 * poleBase.scale), 0, Math.PI * 2);
-                        ctx.fill();
                     });
-                }
-            }
-
-            if (nitroActive) {
-                ctx.strokeStyle = 'rgba(125, 211, 252, 0.35)';
-                ctx.lineWidth = 2;
-                for (let i = 0; i < 14; i++) {
-                    const sx = Math.random() * canvas.width;
-                    const sy = horizonY + Math.random() * (canvas.height - horizonY);
-                    ctx.beginPath();
-                    ctx.moveTo(sx, sy);
-                    ctx.lineTo(sx + (sx - canvas.width / 2) * 0.15, sy + 45);
-                    ctx.stroke();
                 }
             }
         }
@@ -1021,16 +995,16 @@
             ctx.restore();
         }
 
-        function updateHelicopter(currentSpeed) {
+        function updateHelicopter(currentSpeed, dtScale) {
             if (!heli) {
-                heliCooldown -= 1;
+                heliCooldown -= dtScale;
                 if (heliCooldown <= 0) {
                     const horizonY = project(0, 0).horizonY;
                     const fromLeft = Math.random() < 0.5;
                     heli = {
-                        x: fromLeft ? -30 : canvas.width + 30,
+                        x: fromLeft ? -30 : viewW + 30,
                         y: Math.max(76, horizonY - 22),
-                        vx: fromLeft ? 2.1 : -2.1,
+                        vx: fromLeft ? 2.2 : -2.2,
                         dropTimer: 32,
                         dropsLeft: 3,
                         rotorAngle: 0
@@ -1041,12 +1015,12 @@
                 return;
             }
 
-            heli.x += heli.vx;
-            heli.rotorAngle += 0.75;
+            heli.x += heli.vx * dtScale;
+            heli.rotorAngle += 0.75 * dtScale;
 
-            const inRoadBand = heli.x > canvas.width * 0.22 && heli.x < canvas.width * 0.78;
+            const inRoadBand = heli.x > viewW * 0.22 && heli.x < viewW * 0.78;
             if (inRoadBand && heli.dropsLeft > 0) {
-                heli.dropTimer -= 1;
+                heli.dropTimer -= dtScale;
                 if (heli.dropTimer <= 0) {
                     const lanes = [-0.66, 0, 0.66];
                     const lane = lanes[Math.floor(Math.random() * lanes.length)];
@@ -1061,15 +1035,15 @@
                 }
             }
 
-            if (heli.x < -70 || heli.x > canvas.width + 70) {
+            if (heli.x < -70 || heli.x > viewW + 70) {
                 heli = null;
                 heliCooldown = 420;
             }
 
             for (let i = airDrops.length - 1; i >= 0; i--) {
                 const drop = airDrops[i];
-                drop.z += currentSpeed * 0.92;
-                drop.airHeight = Math.max(0, drop.airHeight - 0.032);
+                drop.z += currentSpeed * 0.92 * dtScale;
+                drop.airHeight = Math.max(0, drop.airHeight - 0.032 * dtScale);
 
                 const pos = project(drop.lane, drop.z);
                 const r = 13 * pos.scale;
@@ -1153,12 +1127,6 @@
             ctx.roundRect(-w * 0.48, -2, w * 0.96, 18, 6);
             ctx.fill();
 
-            ctx.fillStyle = '#94a3b8';
-            ctx.beginPath();
-            ctx.arc(-16, 12, 3.5, 0, Math.PI * 2);
-            ctx.arc(16, 12, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-
             const bodyGrad = ctx.createLinearGradient(-w / 2, -16, w / 2, 12);
             bodyGrad.addColorStop(0, bodyColor);
             bodyGrad.addColorStop(0.5, roofColor);
@@ -1181,34 +1149,15 @@
             ctx.closePath();
             ctx.fill();
 
-            ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(-14, -21);
-            ctx.lineTo(8, -21);
-            ctx.stroke();
-
-            ctx.fillStyle = '#090d16';
-            ctx.fillRect(-w * 0.44, -13, w * 0.88, 4);
-            ctx.fillRect(-w * 0.32, -10, 4, 4);
-            ctx.fillRect(w * 0.32 - 4, -10, 4, 4);
-
-            const brakeGlow = (isPlayer && isBraking) ? '#ff7b7b' : '#ef4444';
-            ctx.fillStyle = brakeGlow;
-            ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = (isPlayer && isBraking) ? 18 : (isPlayer ? 10 : 4);
+            ctx.fillStyle = (isPlayer && isBraking) ? '#ff7b7b' : '#ef4444';
             ctx.beginPath();
             ctx.roundRect(-w * 0.43, -3, 18, (isPlayer && isBraking) ? 7 : 5, 2);
             ctx.roundRect(w * 0.43 - 18, -3, 18, (isPlayer && isBraking) ? 7 : 5, 2);
             ctx.fill();
-            ctx.shadowBlur = 0;
-
-            ctx.fillStyle = '#f8fafc';
-            ctx.fillRect(-8, 2, 16, 6);
 
             if (isPlayer) {
                 if (nitroActive) {
-                    const fl = 14 + Math.random() * 14;
+                    const fl = 14 + Math.random() * 12;
                     ctx.fillStyle = '#38bdf8';
                     ctx.beginPath();
                     ctx.moveTo(-19, 12);
@@ -1253,10 +1202,10 @@
             { kind: 'magnet', icon: '🧲', color: '#f472b6', msg: 'COIN MAGNET ON!' }
         ];
 
-        function spawnObjects() {
+        function spawnObjects(dtScale) {
             const lanes = [-0.66, 0, 0.66];
 
-            if (Math.random() < 0.026) {
+            if (Math.random() < 0.026 * dtScale) {
                 const lane = lanes[Math.floor(Math.random() * lanes.length)];
                 const blocked = traffic.some(t => Math.abs(t.lane - lane) < 0.2 && t.z < 0.28);
                 if (!blocked) {
@@ -1272,12 +1221,12 @@
                 }
             }
 
-            if (Math.random() < 0.025) {
+            if (Math.random() < 0.025 * dtScale) {
                 const lane = lanes[Math.floor(Math.random() * lanes.length)];
                 pickups.push({ lane, z: 0.02, isPower: false });
             }
 
-            if (Math.random() < 0.007) {
+            if (Math.random() < 0.007 * dtScale) {
                 const lane = lanes[Math.floor(Math.random() * lanes.length)];
                 const p = POWER_ITEMS[Math.floor(Math.random() * POWER_ITEMS.length)];
                 pickups.push({ lane, z: 0.02, isPower: true, ...p });
@@ -1287,9 +1236,8 @@
         function endGame() {
             running = false;
             clearScreenTap();
-            isBraking = false;
-            brakeBtn.classList.remove('pressed');
-            cancelAnimationFrame(rafId);
+            setBrake(false);
+            if (rafId) cancelAnimationFrame(rafId);
             beep(125, 'sawtooth', 0.35, 0.12);
 
             const finalPts = Math.floor(score);
@@ -1315,49 +1263,51 @@
             screenOverlay.style.display = 'flex';
         }
 
-        function update() {
+        function update(now) {
             if (!running) return;
+            if (!lastFrameTime) lastFrameTime = now;
+            const dtScale = Math.min(2.2, Math.max(0.5, (now - lastFrameTime) / 16.67));
+            lastFrameTime = now;
 
             if (nitroActive) {
-                nitroTimer -= 1;
+                nitroTimer -= dtScale;
                 if (nitroTimer <= 0) {
                     nitroActive = false;
                     updateNitroUI();
                 }
             } else {
-                nitroCharge = Math.min(100, nitroCharge + 0.09);
+                nitroCharge = Math.min(100, nitroCharge + 0.09 * dtScale);
                 updateNitroUI();
             }
 
-            if (shieldTimer > 0) shieldTimer -= 1;
-            if (magnetTimer > 0) magnetTimer -= 1;
-            if (hornTimer > 0) hornTimer -= 1;
+            if (shieldTimer > 0) shieldTimer = Math.max(0, shieldTimer - dtScale);
+            if (magnetTimer > 0) magnetTimer = Math.max(0, magnetTimer - dtScale);
+            if (hornTimer > 0) hornTimer = Math.max(0, hornTimer - dtScale);
 
             let currentSpeed = baseSpeed;
             if (nitroActive) currentSpeed = baseSpeed * 1.75;
             else if (isBraking) currentSpeed = baseSpeed * 0.52;
 
-            roadScroll = (roadScroll + currentSpeed * 14) % 14;
+            roadScroll = (roadScroll + currentSpeed * 12 * dtScale) % 12;
 
             const prevLane = playerLaneX;
-            const step = 0.036 * steerSpeedMultiplier;
+            const step = 0.036 * steerSpeedMultiplier * dtScale;
             if (keys.left || screenTap.left) targetLaneX = Math.max(-0.78, targetLaneX - step);
             if (keys.right || screenTap.right) targetLaneX = Math.min(0.78, targetLaneX + step);
-            playerLaneX += (targetLaneX - playerLaneX) * 0.25;
+            playerLaneX += (targetLaneX - playerLaneX) * Math.min(1, 0.25 * dtScale);
             carTilt = (playerLaneX - prevLane) * 18;
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
             draw3DWorld();
-            spawnObjects();
+            spawnObjects(dtScale);
 
             traffic.sort((a, b) => a.z - b.z);
 
             for (let i = pickups.length - 1; i >= 0; i--) {
                 const item = pickups[i];
-                item.z += currentSpeed;
+                item.z += currentSpeed * dtScale;
 
                 if (!item.isPower && magnetTimer > 0 && item.z > 0.45) {
-                    item.lane += (playerLaneX - item.lane) * 0.14;
+                    item.lane += (playerLaneX - item.lane) * Math.min(1, 0.14 * dtScale);
                 }
 
                 const pos = project(item.lane, item.z);
@@ -1414,11 +1364,11 @@
                 const car = traffic[i];
 
                 if (hornTimer > 0 && car.z > 0.35 && car.z < 0.88 && Math.abs(car.lane - playerLaneX) < 0.28) {
-                    const nudge = car.lane <= 0 ? 0.015 : -0.015;
+                    const nudge = car.lane <= 0 ? 0.015 * dtScale : -0.015 * dtScale;
                     car.lane = Math.max(-0.72, Math.min(0.72, car.lane + nudge));
                 }
 
-                car.z += currentSpeed * (1 - car.speedFactor * 0.45);
+                car.z += currentSpeed * (1 - car.speedFactor * 0.45) * dtScale;
 
                 const pos = project(car.lane, car.z);
                 draw3DCar(pos.x, pos.y, pos.scale, car.body, car.roof, false, 0);
@@ -1448,7 +1398,7 @@
                 }
             }
 
-            updateHelicopter(currentSpeed);
+            updateHelicopter(currentSpeed, dtScale);
             if (!running) return;
 
             const playerPos = project(playerLaneX, 0.92);
@@ -1456,8 +1406,8 @@
 
             drawHelicopter();
 
-            score += currentSpeed * 12;
-            baseSpeed = Math.min(0.021, baseSpeed + 0.0000018);
+            score += currentSpeed * 12 * dtScale;
+            baseSpeed = Math.min(0.021, baseSpeed + 0.0000018 * dtScale);
 
             scoreVal.textContent = Math.floor(score);
             coinVal.textContent = coinsCount;
@@ -1479,7 +1429,7 @@
             targetLaneX = 0;
             carTilt = 0;
             clearScreenTap();
-            isBraking = false;
+            setBrake(false);
             hornTimer = 0;
             nitroCharge = 40;
             nitroActive = false;
@@ -1491,6 +1441,7 @@
             airDrops = [];
             heli = null;
             heliCooldown = 300;
+            lastFrameTime = 0;
 
             scoreVal.textContent = '0';
             coinVal.textContent = '0';
@@ -1500,7 +1451,7 @@
             screenOverlay.style.display = 'none';
             running = true;
             beep(500, 'triangle', 0.15, 0.09);
-            update();
+            rafId = requestAnimationFrame(update);
         }
 
         playBtn.addEventListener('click', startRace);
