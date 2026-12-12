@@ -881,27 +881,40 @@
             const sample = project(0, 0);
             const horizonY = sample.horizonY;
 
+            // 7D-style vibrant sky & horizon glow
             const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY);
-            skyGrad.addColorStop(0, '#090d16');
-            skyGrad.addColorStop(0.65, '#1e3a8a');
-            skyGrad.addColorStop(1, '#f97316');
+            skyGrad.addColorStop(0, '#050814');
+            skyGrad.addColorStop(0.55, '#1d4ed8');
+            skyGrad.addColorStop(1, nitroActive ? '#38bdf8' : '#f97316');
             ctx.fillStyle = skyGrad;
             ctx.fillRect(0, 0, viewW, horizonY);
 
-            ctx.fillStyle = '#0f172a';
+            // Horizon sun / neon glow
+            const glowGrad = ctx.createRadialGradient(viewW * 0.5, horizonY - 6, 4, viewW * 0.5, horizonY - 6, viewW * 0.32);
+            glowGrad.addColorStop(0, nitroActive ? 'rgba(186, 230, 253, 0.85)' : 'rgba(254, 240, 138, 0.75)');
+            glowGrad.addColorStop(1, 'rgba(249, 115, 22, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, viewW, horizonY);
+
+            // Distant skyline silhouette
+            ctx.fillStyle = '#0b1120';
             ctx.beginPath();
             ctx.moveTo(0, horizonY);
-            ctx.lineTo(viewW * 0.18, horizonY - 22);
-            ctx.lineTo(viewW * 0.36, horizonY - 9);
-            ctx.lineTo(viewW * 0.55, horizonY - 28);
-            ctx.lineTo(viewW * 0.78, horizonY - 12);
-            ctx.lineTo(viewW, horizonY - 20);
+            ctx.lineTo(viewW * 0.12, horizonY - 26);
+            ctx.lineTo(viewW * 0.24, horizonY - 14);
+            ctx.lineTo(viewW * 0.40, horizonY - 32);
+            ctx.lineTo(viewW * 0.58, horizonY - 18);
+            ctx.lineTo(viewW * 0.75, horizonY - 30);
+            ctx.lineTo(viewW * 0.90, horizonY - 16);
+            ctx.lineTo(viewW, horizonY - 24);
             ctx.lineTo(viewW, horizonY);
             ctx.closePath();
             ctx.fill();
 
+            // Rich terrain ground
             const groundGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
-            groundGrad.addColorStop(0, '#064e3b');
+            groundGrad.addColorStop(0, '#065f46');
+            groundGrad.addColorStop(0.5, '#047857');
             groundGrad.addColorStop(1, '#022c22');
             ctx.fillStyle = groundGrad;
             ctx.fillRect(0, horizonY, viewW, viewH - horizonY);
@@ -911,18 +924,21 @@
             const botLeft = project(-1, 1.08);
             const botRight = project(1, 1.08);
 
-            ctx.fillStyle = '#e2e8f0';
+            // Outer curb / shoulder
+            ctx.fillStyle = '#cbd5e1';
             ctx.beginPath();
-            ctx.moveTo(topLeft.x - 3, topLeft.y);
-            ctx.lineTo(topRight.x + 3, topRight.y);
-            ctx.lineTo(botRight.x + 12, botRight.y);
-            ctx.lineTo(botLeft.x - 12, botLeft.y);
+            ctx.moveTo(topLeft.x - 4, topLeft.y);
+            ctx.lineTo(topRight.x + 4, topRight.y);
+            ctx.lineTo(botRight.x + 14, botRight.y);
+            ctx.lineTo(botLeft.x - 14, botLeft.y);
             ctx.closePath();
             ctx.fill();
 
+            // 3-lane highway surface with depth gradient
             const roadGrad = ctx.createLinearGradient(0, horizonY, 0, viewH);
             roadGrad.addColorStop(0, '#1e293b');
-            roadGrad.addColorStop(1, '#0f172a');
+            roadGrad.addColorStop(0.55, '#111827');
+            roadGrad.addColorStop(1, '#090d16');
             ctx.fillStyle = roadGrad;
             ctx.beginPath();
             ctx.moveTo(topLeft.x, topLeft.y);
@@ -932,16 +948,30 @@
             ctx.closePath();
             ctx.fill();
 
+            // 7D-style roadside buildings, rumble strips & light poles
             const segments = 12;
             for (let i = 0; i < segments; i++) {
                 const z1 = ((i + roadScroll) % segments) / segments;
-                const z2 = Math.min(1, z1 + 0.038);
+                const z2 = Math.min(1, z1 + 0.042);
                 if (z2 <= z1) continue;
 
+                // Alternating rumble strips on left & right edges
+                const r1L = project(-1.03, z1);
+                const r2L = project(-1.03, z2);
+                const r1R = project(1.03, z1);
+                const r2R = project(1.03, z2);
+                ctx.strokeStyle = i % 2 === 0 ? `rgba(239, 68, 68, ${0.35 + z1 * 0.65})` : `rgba(248, 250, 252, ${0.35 + z1 * 0.65})`;
+                ctx.lineWidth = Math.max(1.5, 5 * r1L.scale);
+                ctx.beginPath();
+                ctx.moveTo(r1L.x, r1L.y); ctx.lineTo(r2L.x, r2L.y);
+                ctx.moveTo(r1R.x, r1R.y); ctx.lineTo(r2R.x, r2R.y);
+                ctx.stroke();
+
+                // Lane divider dashes
                 [-0.33, 0.33].forEach(lx => {
                     const p1 = project(lx, z1);
                     const p2 = project(lx, z2);
-                    ctx.strokeStyle = `rgba(250, 204, 21, ${0.28 + z1 * 0.72})`;
+                    ctx.strokeStyle = `rgba(250, 204, 21, ${0.32 + z1 * 0.68})`;
                     ctx.lineWidth = Math.max(1.5, 4.5 * p1.scale);
                     ctx.beginPath();
                     ctx.moveTo(p1.x, p1.y);
@@ -949,17 +979,35 @@
                     ctx.stroke();
                 });
 
+                // 3D roadside structures & glowing street lamps
                 if (i % 2 === 0) {
-                    [-1.22, 1.22].forEach(side => {
-                        const poleBase = project(side, z1);
-                        const poleH = 44 * poleBase.scale;
-                        ctx.strokeStyle = '#64748b';
-                        ctx.lineWidth = Math.max(1.5, 2.5 * poleBase.scale);
+                    [-1.32, 1.32].forEach((side, sIdx) => {
+                        const base = project(side, z1);
+                        const bW = 26 * base.scale;
+                        const bH = (i % 4 === 0 ? 58 : 38) * base.scale;
+
+                        ctx.fillStyle = (i + sIdx) % 2 === 0 ? '#1e293b' : '#273549';
+                        ctx.fillRect(base.x - bW * 0.5, base.y - bH, bW, bH);
+
+                        ctx.fillStyle = nitroActive ? '#38bdf8' : '#fde047';
                         ctx.beginPath();
-                        ctx.moveTo(poleBase.x, poleBase.y);
-                        ctx.lineTo(poleBase.x, poleBase.y - poleH);
-                        ctx.stroke();
+                        ctx.arc(base.x, base.y - bH - 2 * base.scale, Math.max(1.5, 3.5 * base.scale), 0, Math.PI * 2);
+                        ctx.fill();
                     });
+                }
+            }
+
+            // 7D Nitro speed lines around screen edges
+            if (nitroActive) {
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                ctx.lineWidth = 2;
+                for (let s = 0; s < 8; s++) {
+                    const yLine = horizonY + ((s * 73 + roadScroll * 35) % Math.max(60, viewH - horizonY));
+                    const len = 24 + (s % 3) * 14;
+                    ctx.beginPath();
+                    ctx.moveTo(4, yLine); ctx.lineTo(4 + len, yLine);
+                    ctx.moveTo(viewW - 4, yLine); ctx.lineTo(viewW - 4 - len, yLine);
+                    ctx.stroke();
                 }
             }
         }
@@ -1099,7 +1147,9 @@
 
         function draw3DCar(cx, cy, scale, bodyColor, roofColor, isPlayer = false, tilt = 0) {
             ctx.save();
-            ctx.translate(cx, cy);
+            const shakeX = isPlayer && nitroActive ? (Math.random() - 0.5) * 3 : 0;
+            const shakeY = isPlayer && nitroActive ? (Math.random() - 0.5) * 2 : 0;
+            ctx.translate(cx + shakeX, cy + shakeY);
             ctx.rotate(tilt * 0.12);
             ctx.scale(scale, scale);
 
@@ -1162,6 +1212,14 @@
             ctx.closePath();
             ctx.fill();
 
+            // Windshield highlight
+            ctx.strokeStyle = 'rgba(125, 211, 252, 0.55)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-w * 0.26, -12);
+            ctx.lineTo(-w * 0.20, -21);
+            ctx.stroke();
+
             ctx.fillStyle = (isPlayer && isBraking) ? '#ff7b7b' : '#ef4444';
             ctx.beginPath();
             ctx.roundRect(-w * 0.43, -3, 18, (isPlayer && isBraking) ? 7 : 5, 2);
@@ -1170,7 +1228,7 @@
 
             if (isPlayer) {
                 if (nitroActive) {
-                    const fl = 14 + Math.random() * 12;
+                    const fl = 16 + Math.sin(roadScroll * 2) * 8;
                     ctx.fillStyle = '#38bdf8';
                     ctx.beginPath();
                     ctx.moveTo(-19, 12);
@@ -1182,14 +1240,14 @@
                     ctx.fill();
                 }
                 if (shieldTimer > 0) {
-                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
                     ctx.lineWidth = 3;
                     ctx.beginPath();
                     ctx.ellipse(0, -3, w * 0.65, 32, 0, 0, Math.PI * 2);
                     ctx.stroke();
                 }
                 if (hornTimer > 0) {
-                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.8)';
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
                     ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.arc(0, -28, 12 + (25 - hornTimer) * 0.8, Math.PI * 1.15, Math.PI * 1.85);
